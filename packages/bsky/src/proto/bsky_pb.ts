@@ -3518,6 +3518,130 @@ export class GetInteractionCountsResponse extends Message<GetInteractionCountsRe
 }
 
 /**
+ * GetPostViewCounts is an internal read; callers enforce author-only access.
+ *
+ * @generated from message bsky.GetPostViewCountsRequest
+ */
+export class GetPostViewCountsRequest extends Message<GetPostViewCountsRequest> {
+  /**
+   * At most 1000 DID-form app.bsky.feed.post URIs, including duplicates.
+   *
+   * @generated from field: repeated string uris = 1;
+   */
+  uris: string[] = [];
+
+  constructor(data?: PartialMessage<GetPostViewCountsRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.GetPostViewCountsRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "uris", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetPostViewCountsRequest {
+    return new GetPostViewCountsRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetPostViewCountsRequest {
+    return new GetPostViewCountsRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetPostViewCountsRequest {
+    return new GetPostViewCountsRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetPostViewCountsRequest | PlainMessage<GetPostViewCountsRequest> | undefined, b: GetPostViewCountsRequest | PlainMessage<GetPostViewCountsRequest> | undefined): boolean {
+    return proto3.util.equals(GetPostViewCountsRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message bsky.PostViewCount
+ */
+export class PostViewCount extends Message<PostViewCount> {
+  /**
+   * @generated from field: string uri = 1;
+   */
+  uri = "";
+
+  /**
+   * @generated from field: uint64 count = 2;
+   */
+  count = protoInt64.zero;
+
+  constructor(data?: PartialMessage<PostViewCount>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.PostViewCount";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "count", kind: "scalar", T: 4 /* ScalarType.UINT64 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): PostViewCount {
+    return new PostViewCount().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): PostViewCount {
+    return new PostViewCount().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): PostViewCount {
+    return new PostViewCount().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: PostViewCount | PlainMessage<PostViewCount> | undefined, b: PostViewCount | PlainMessage<PostViewCount> | undefined): boolean {
+    return proto3.util.equals(PostViewCount, a, b);
+  }
+}
+
+/**
+ * @generated from message bsky.GetPostViewCountsResponse
+ */
+export class GetPostViewCountsResponse extends Message<GetPostViewCountsResponse> {
+  /**
+   * One entry per distinct requested URI, in no specified order. A missing
+   * counter is zero; a failed read fails the RPC rather than returning zero.
+   *
+   * @generated from field: repeated bsky.PostViewCount counts = 1;
+   */
+  counts: PostViewCount[] = [];
+
+  constructor(data?: PartialMessage<GetPostViewCountsResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.GetPostViewCountsResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "counts", kind: "message", T: PostViewCount, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetPostViewCountsResponse {
+    return new GetPostViewCountsResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetPostViewCountsResponse {
+    return new GetPostViewCountsResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetPostViewCountsResponse {
+    return new GetPostViewCountsResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetPostViewCountsResponse | PlainMessage<GetPostViewCountsResponse> | undefined, b: GetPostViewCountsResponse | PlainMessage<GetPostViewCountsResponse> | undefined): boolean {
+    return proto3.util.equals(GetPostViewCountsResponse, a, b);
+  }
+}
+
+/**
  * @generated from message bsky.GetCountsForUsersRequest
  */
 export class GetCountsForUsersRequest extends Message<GetCountsForUsersRequest> {
