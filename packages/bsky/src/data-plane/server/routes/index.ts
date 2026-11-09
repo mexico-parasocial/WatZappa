@@ -83,7 +83,7 @@ export default (db: Database, idResolver: IdResolver) =>
       Service,
       logUnexpectedErrors({
         ...activitySubscription(db),
-        ...atmosphere(),
+        ...atmosphere(db),
         ...blocks(db),
         ...bookmarks(db),
         ...briefingPack(db),

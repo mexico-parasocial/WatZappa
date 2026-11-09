@@ -145,6 +145,7 @@ export interface SubjectViewDetail {
     | { $type: string }
   /** Raw record JSON for the subject, when the subject is a record and the record is available. */
   record?: { [_ in string]: unknown }
+  account?: AccountPreview
   enforcement: EnforcementView
   appeal?: AppealView
   availableActions?: ('appeal' | (string & {}))[]
@@ -165,6 +166,24 @@ export function isSubjectViewDetail<V>(v: V) {
 
 export function validateSubjectViewDetail<V>(v: V) {
   return validate<SubjectViewDetail & V>(v, id, hashSubjectViewDetail)
+}
+
+/** Current account information, when available; this is not a snapshot of the account at the time of the action. */
+export interface AccountPreview {
+  $type?: 'tools.ozone.inbox.defs#accountPreview'
+  handle?: string
+  /** Raw app.bsky.actor.profile record, when available. */
+  profile?: { [_ in string]: unknown }
+}
+
+const hashAccountPreview = 'accountPreview'
+
+export function isAccountPreview<V>(v: V) {
+  return is$typed(v, id, hashAccountPreview)
+}
+
+export function validateAccountPreview<V>(v: V) {
+  return validate<AccountPreview & V>(v, id, hashAccountPreview)
 }
 
 /** Aggregate view of reports filed against this subject. Deliberately carries no report IDs, no count, and no reporter identities. */

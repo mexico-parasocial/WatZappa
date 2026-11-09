@@ -11,6 +11,7 @@ import {
   is$typed as _is$typed,
   type OmitKey,
 } from '../../../../util.js'
+import type * as ComAtprotoRepoStrongRef from '../../../com/atproto/repo/strongRef.js'
 import type * as AppBskyEmbedExternal from '../embed/external.js'
 import type * as AppBskyActorDefs from '../actor/defs.js'
 
@@ -21,10 +22,6 @@ const id = 'app.bsky.unspecced.getAtmosphereExploreTab'
 export type QueryParams = {
   /** Preferred languages for article recommendations when algorithmic recommendations are enabled. Ignored otherwise. */
   langs?: string[]
-  /** The ISO 3166-1 alpha-2 country code used to select curated content. */
-  countryCode?: string
-  /** The ISO 3166-2 region code used to select curated content. */
-  regionCode?: string
 }
 export type InputSchema = undefined
 
@@ -124,6 +121,7 @@ export interface ArticleItem {
   $type?: 'app.bsky.unspecced.getAtmosphereExploreTab#articleItem'
   /** Deprecated. Retained for compatibility; always false. */
   featured: boolean
+  bskyPostRef?: ComAtprotoRepoStrongRef.Main
   view: AppBskyEmbedExternal.ViewArticle
 }
 
@@ -175,6 +173,7 @@ export interface LivestreamItem {
   $type?: 'app.bsky.unspecced.getAtmosphereExploreTab#livestreamItem'
   /** Deprecated. Retained for compatibility; always false. */
   featured: boolean
+  bskyPostRef?: ComAtprotoRepoStrongRef.Main
   view: AppBskyEmbedExternal.ViewLivestream
 }
 

@@ -9869,6 +9869,90 @@ export const schemaDict: Record<string, LexiconDoc> = {
       },
     },
   },
+  AppBskyUnspeccedGetAtmosphereApps: {
+    lexicon: 1,
+    id: 'app.bsky.unspecced.getAtmosphereApps',
+    defs: {
+      main: {
+        type: 'query',
+        description:
+          'Get curated Atmosphere apps. Authentication is optional; authenticated requests include viewer-specific profile state and known followers.',
+        parameters: {
+          type: 'params',
+          properties: {
+            category: {
+              type: 'string',
+              maxLength: 100,
+              description:
+                'Only return apps with this category (exact match). Omit to return all apps.',
+            },
+          },
+        },
+        output: {
+          encoding: 'application/json',
+          schema: {
+            type: 'object',
+            required: ['apps'],
+            properties: {
+              apps: {
+                type: 'array',
+                maxLength: 100,
+                items: {
+                  type: 'ref',
+                  ref: 'lex:app.bsky.unspecced.getAtmosphereApps#appCard',
+                },
+              },
+            },
+          },
+        },
+      },
+      appCard: {
+        type: 'object',
+        properties: {
+          id: {
+            type: 'string',
+            maxLength: 4096,
+          },
+          title: {
+            type: 'string',
+            maxLength: 4096,
+          },
+          description: {
+            type: 'string',
+            maxLength: 4096,
+          },
+          logo: {
+            type: 'string',
+            format: 'uri',
+            maxLength: 4096,
+            description:
+              "The app's logo, using its account avatar when available.",
+          },
+          banner: {
+            type: 'string',
+            format: 'uri',
+            maxLength: 4096,
+            description:
+              "The app's banner, using its account banner when available.",
+          },
+          url: {
+            type: 'string',
+            format: 'uri',
+            maxLength: 4096,
+          },
+          category: {
+            type: 'string',
+            maxLength: 100,
+          },
+          profile: {
+            type: 'ref',
+            ref: 'lex:app.bsky.actor.defs#profileViewDetailed',
+            description: "The app's account profile, when available.",
+          },
+        },
+      },
+    },
+  },
   AppBskyUnspeccedGetAtmosphereExploreArticleRecommendations: {
     lexicon: 1,
     id: 'app.bsky.unspecced.getAtmosphereExploreArticleRecommendations',
@@ -9936,7 +10020,7 @@ export const schemaDict: Record<string, LexiconDoc> = {
       main: {
         type: 'query',
         description:
-          'Get Atmosphere Explore content. Articles are recommended when algorithmic recommendations are enabled for the request, and curated otherwise; other sections are curated. Authentication is optional; authenticated requests include viewer-specific profile state.',
+          'Get Atmosphere Explore content. Articles are recommended when algorithmic recommendations are enabled for the request, and curated otherwise; other sections are curated. Curated content is selected using the x-atproto-bsky-geo-country, x-atproto-bsky-geo-region, and x-atproto-bsky-topics request headers. Authentication is optional; authenticated requests include viewer-specific profile state.',
         parameters: {
           type: 'params',
           properties: {
@@ -9948,16 +10032,6 @@ export const schemaDict: Record<string, LexiconDoc> = {
                 type: 'string',
                 format: 'language',
               },
-            },
-            countryCode: {
-              type: 'string',
-              description:
-                'The ISO 3166-1 alpha-2 country code used to select curated content.',
-            },
-            regionCode: {
-              type: 'string',
-              description:
-                'The ISO 3166-2 region code used to select curated content.',
             },
           },
         },
@@ -10086,6 +10160,12 @@ export const schemaDict: Record<string, LexiconDoc> = {
             description:
               'Deprecated. Retained for compatibility; always false.',
           },
+          bskyPostRef: {
+            type: 'ref',
+            ref: 'lex:com.atproto.repo.strongRef',
+            description:
+              'The Bluesky post associated with the article, as declared by its author. The referenced post may not be available.',
+          },
           view: {
             type: 'ref',
             ref: 'lex:app.bsky.embed.external#viewArticle',
@@ -10130,6 +10210,12 @@ export const schemaDict: Record<string, LexiconDoc> = {
             type: 'boolean',
             description:
               'Deprecated. Retained for compatibility; always false.',
+          },
+          bskyPostRef: {
+            type: 'ref',
+            ref: 'lex:com.atproto.repo.strongRef',
+            description:
+              'The Bluesky post that announced the livestream, as declared by its author. The referenced post may not be available.',
           },
           view: {
             type: 'ref',
@@ -10224,6 +10310,180 @@ export const schemaDict: Record<string, LexiconDoc> = {
             type: 'ref',
             ref: 'lex:app.bsky.actor.defs#profileViewDetailed',
             description: "The app's account profile, when available.",
+          },
+        },
+      },
+    },
+  },
+  AppBskyUnspeccedGetAtmosphereTimeline: {
+    lexicon: 1,
+    id: 'app.bsky.unspecced.getAtmosphereTimeline',
+    defs: {
+      main: {
+        type: 'query',
+        description:
+          "Get the authenticated viewer's Atmosphere activity timeline. Grouping and related activity are limited to the returned page.",
+        parameters: {
+          type: 'params',
+          properties: {
+            cursor: {
+              type: 'string',
+            },
+          },
+        },
+        output: {
+          encoding: 'application/json',
+          schema: {
+            type: 'object',
+            required: ['feed'],
+            properties: {
+              cursor: {
+                type: 'string',
+              },
+              feed: {
+                type: 'array',
+                items: {
+                  type: 'union',
+                  refs: [
+                    'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItem',
+                    'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItemOverflow',
+                    'lex:app.bsky.unspecced.getAtmosphereTimeline#activityGroup',
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+      activityRecord: {
+        type: 'object',
+        required: ['uri', 'cid', 'indexedAt'],
+        properties: {
+          uri: {
+            type: 'string',
+            format: 'at-uri',
+          },
+          cid: {
+            type: 'string',
+            format: 'cid',
+          },
+          indexedAt: {
+            type: 'string',
+            format: 'datetime',
+          },
+        },
+      },
+      viewerState: {
+        type: 'object',
+        required: ['subscribed'],
+        properties: {
+          subscribed: {
+            type: 'boolean',
+          },
+        },
+      },
+      activityItem: {
+        type: 'object',
+        required: ['record', 'collection', 'viewerState'],
+        properties: {
+          record: {
+            type: 'ref',
+            ref: 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityRecord',
+          },
+          collection: {
+            type: 'string',
+            format: 'nsid',
+          },
+          viewerState: {
+            type: 'ref',
+            ref: 'lex:app.bsky.unspecced.getAtmosphereTimeline#viewerState',
+          },
+          bskyPostRef: {
+            type: 'ref',
+            ref: 'lex:com.atproto.repo.strongRef',
+            description:
+              'The Bluesky post associated with the rendered article or livestream, as declared by its author. The referenced post may not be available.',
+          },
+          view: {
+            type: 'union',
+            refs: [
+              'lex:app.bsky.embed.external#viewArticle',
+              'lex:app.bsky.embed.external#viewArticlePublication',
+              'lex:app.bsky.embed.external#viewGallery',
+              'lex:app.bsky.embed.external#viewLivestream',
+              'lex:app.bsky.feed.defs#postView',
+            ],
+          },
+          relatedActivity: {
+            type: 'array',
+            description:
+              'Recommendations and shares attached to this article. Attached activities do not themselves contain related activity.',
+            items: {
+              type: 'ref',
+              ref: 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItem',
+            },
+          },
+        },
+      },
+      activityItemOverflow: {
+        type: 'object',
+        description:
+          'Distinct additional activities omitted from this page for an author and collection, without hydrating the omitted records.',
+        required: ['count', 'collection', 'associatedProfiles'],
+        properties: {
+          count: {
+            type: 'integer',
+            minimum: 1,
+          },
+          collection: {
+            type: 'string',
+            format: 'nsid',
+          },
+          associatedProfiles: {
+            type: 'array',
+            items: {
+              type: 'ref',
+              ref: 'lex:app.bsky.actor.defs#profileViewBasic',
+            },
+          },
+        },
+      },
+      activityGroup: {
+        type: 'object',
+        description:
+          "Two or more activities of the same collection, within a fixed window anchored at the newest member. The group occupies the newest member's position.",
+        required: ['id', 'groupBy', 'collection', 'indexedAt', 'items'],
+        properties: {
+          id: {
+            type: 'string',
+          },
+          groupBy: {
+            type: 'string',
+            knownValues: ['subject', 'actor'],
+          },
+          collection: {
+            type: 'string',
+            format: 'nsid',
+          },
+          indexedAt: {
+            type: 'string',
+            format: 'datetime',
+          },
+          items: {
+            type: 'array',
+            minLength: 2,
+            items: {
+              type: 'ref',
+              ref: 'lex:app.bsky.unspecced.getAtmosphereTimeline#activityItem',
+            },
+          },
+          subject: {
+            type: 'string',
+            format: 'at-uri',
+          },
+          actor: {
+            type: 'string',
+            format: 'did',
           },
         },
       },
@@ -18365,6 +18625,53 @@ export const schemaDict: Record<string, LexiconDoc> = {
                   ref: 'lex:com.atproto.label.defs#label',
                 },
               },
+            },
+          },
+        },
+      },
+    },
+  },
+  ComAtprotoLabelRecord: {
+    lexicon: 1,
+    id: 'com.atproto.label.record',
+    defs: {
+      main: {
+        type: 'record',
+        description:
+          "Metadata tag on an atproto resource (eg, repo or record), published as a record in the labeler's repository. Currently ONLY intended to be used in atproto space repos, not the public broadcast repository. For public data, continue to use signed label objects. This guidance may be updated in the future.",
+        key: 'tid',
+        record: {
+          type: 'object',
+          required: ['uri', 'val', 'cts'],
+          properties: {
+            uri: {
+              type: 'string',
+              format: 'uri',
+              description:
+                'URI of the record, repository (account), or other resource that this label applies to. Currently only intended for use in the context of atproto spaces.',
+            },
+            cid: {
+              type: 'string',
+              format: 'cid',
+              description:
+                "Optionally, CID specifying the specific version of 'uri' resource this label applies to.",
+            },
+            val: {
+              type: 'string',
+              maxLength: 128,
+              description:
+                'The short string name of the value or type of this label.',
+            },
+            cts: {
+              type: 'string',
+              format: 'datetime',
+              description: 'Timestamp when this label was created.',
+            },
+            exp: {
+              type: 'string',
+              format: 'datetime',
+              description:
+                'Timestamp at which this label expires (no longer applies).',
             },
           },
         },
@@ -36945,6 +37252,12 @@ export const schemaDict: Record<string, LexiconDoc> = {
             description:
               'Raw record JSON for the subject, when the subject is a record and the record is available.',
           },
+          account: {
+            type: 'ref',
+            ref: 'lex:tools.ozone.inbox.defs#accountPreview',
+            description:
+              'Best-effort current profile information for an account subject.',
+          },
           enforcement: {
             type: 'ref',
             ref: 'lex:tools.ozone.inbox.defs#enforcementView',
@@ -36988,6 +37301,21 @@ export const schemaDict: Record<string, LexiconDoc> = {
           updatedAt: {
             type: 'string',
             format: 'datetime',
+          },
+        },
+      },
+      accountPreview: {
+        type: 'object',
+        description:
+          'Current account information, when available; this is not a snapshot of the account at the time of the action.',
+        properties: {
+          handle: {
+            type: 'string',
+            format: 'handle',
+          },
+          profile: {
+            type: 'unknown',
+            description: 'Raw app.bsky.actor.profile record, when available.',
           },
         },
       },
@@ -37163,6 +37491,17 @@ export const schemaDict: Record<string, LexiconDoc> = {
               standing: {
                 type: 'string',
                 knownValues: ['good', 'warning', 'atRisk'],
+              },
+              hasActiveStrikes: {
+                type: 'boolean',
+                description:
+                  'Whether the account currently has any active strikes.',
+              },
+              enforcement: {
+                type: 'ref',
+                ref: 'lex:tools.ozone.inbox.defs#enforcementView',
+                description:
+                  'Current account takedown or suspension, independent of strike standing.',
               },
               updatedAt: {
                 type: 'string',
@@ -39633,6 +39972,11 @@ export const schemaDict: Record<string, LexiconDoc> = {
             description:
               'Target ALL reports on the subject. Excludes assigned and escalated reports.',
           },
+          allOwned: {
+            type: 'boolean',
+            description:
+              'Target all eligible reports on the account and its owned subjects, including records, messages, and conversations. Only valid for account subjects and events that close reports. Excludes assigned, escalated, and actively assigned reports unless explicitly targeted by ID.',
+          },
           note: {
             type: 'string',
             description:
@@ -41606,7 +41950,7 @@ export const schemaDict: Record<string, LexiconDoc> = {
       main: {
         type: 'procedure',
         description:
-          'Close eligible reports on a subject matching the given criteria. Assigned and escalated reports are excluded. Reports whose current status does not permit a transition to closed are skipped silently. Intended for automated flows that resolve reports without taking action on the subject.',
+          'Close eligible reports on a subject matching the given criteria, optionally linking an existing moderation action. Assigned, escalated, and actively assigned reports are excluded. Reports whose current status does not permit a transition to closed are skipped silently.',
         input: {
           encoding: 'application/json',
           schema: {
@@ -41640,6 +41984,12 @@ export const schemaDict: Record<string, LexiconDoc> = {
                 },
                 description:
                   'Reports of these types (fully qualified reason NSIDs) are excluded from closure and left unchanged. When omitted or empty, no report types are excluded.',
+              },
+              actionEventId: {
+                type: 'integer',
+                minimum: 1,
+                description:
+                  'Optional existing moderation event that closes reports. It must target the exact subject or its owning account; account-wide closure requires an account event. The event is linked to each closed report and may predate the report. The link does not imply the action is still in effect.',
               },
               internalNote: {
                 type: 'string',
@@ -45390,10 +45740,13 @@ export const ids = {
   AppBskyUnspeccedDefs: 'app.bsky.unspecced.defs',
   AppBskyUnspeccedGetAgeAssuranceState:
     'app.bsky.unspecced.getAgeAssuranceState',
+  AppBskyUnspeccedGetAtmosphereApps: 'app.bsky.unspecced.getAtmosphereApps',
   AppBskyUnspeccedGetAtmosphereExploreArticleRecommendations:
     'app.bsky.unspecced.getAtmosphereExploreArticleRecommendations',
   AppBskyUnspeccedGetAtmosphereExploreTab:
     'app.bsky.unspecced.getAtmosphereExploreTab',
+  AppBskyUnspeccedGetAtmosphereTimeline:
+    'app.bsky.unspecced.getAtmosphereTimeline',
   AppBskyUnspeccedGetConfig: 'app.bsky.unspecced.getConfig',
   AppBskyUnspeccedGetOnboardingSuggestedStarterPacks:
     'app.bsky.unspecced.getOnboardingSuggestedStarterPacks',
@@ -45544,6 +45897,7 @@ export const ids = {
   ComAtprotoIdentityUpdateHandle: 'com.atproto.identity.updateHandle',
   ComAtprotoLabelDefs: 'com.atproto.label.defs',
   ComAtprotoLabelQueryLabels: 'com.atproto.label.queryLabels',
+  ComAtprotoLabelRecord: 'com.atproto.label.record',
   ComAtprotoLabelSubscribeLabels: 'com.atproto.label.subscribeLabels',
   ComAtprotoLexiconResolveLexicon: 'com.atproto.lexicon.resolveLexicon',
   ComAtprotoLexiconSchema: 'com.atproto.lexicon.schema',

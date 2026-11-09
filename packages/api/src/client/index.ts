@@ -130,8 +130,10 @@ import * as AppBskyNotificationUpdateSeen from './types/app/bsky/notification/up
 import * as AppBskyRichtextFacet from './types/app/bsky/richtext/facet.js'
 import * as AppBskyUnspeccedDefs from './types/app/bsky/unspecced/defs.js'
 import * as AppBskyUnspeccedGetAgeAssuranceState from './types/app/bsky/unspecced/getAgeAssuranceState.js'
+import * as AppBskyUnspeccedGetAtmosphereApps from './types/app/bsky/unspecced/getAtmosphereApps.js'
 import * as AppBskyUnspeccedGetAtmosphereExploreArticleRecommendations from './types/app/bsky/unspecced/getAtmosphereExploreArticleRecommendations.js'
 import * as AppBskyUnspeccedGetAtmosphereExploreTab from './types/app/bsky/unspecced/getAtmosphereExploreTab.js'
+import * as AppBskyUnspeccedGetAtmosphereTimeline from './types/app/bsky/unspecced/getAtmosphereTimeline.js'
 import * as AppBskyUnspeccedGetConfig from './types/app/bsky/unspecced/getConfig.js'
 import * as AppBskyUnspeccedGetOnboardingSuggestedStarterPacks from './types/app/bsky/unspecced/getOnboardingSuggestedStarterPacks.js'
 import * as AppBskyUnspeccedGetOnboardingSuggestedStarterPacksSkeleton from './types/app/bsky/unspecced/getOnboardingSuggestedStarterPacksSkeleton.js'
@@ -255,6 +257,7 @@ import * as ComAtprotoIdentitySubmitPlcOperation from './types/com/atproto/ident
 import * as ComAtprotoIdentityUpdateHandle from './types/com/atproto/identity/updateHandle.js'
 import * as ComAtprotoLabelDefs from './types/com/atproto/label/defs.js'
 import * as ComAtprotoLabelQueryLabels from './types/com/atproto/label/queryLabels.js'
+import * as ComAtprotoLabelRecord from './types/com/atproto/label/record.js'
 import * as ComAtprotoLabelSubscribeLabels from './types/com/atproto/label/subscribeLabels.js'
 import * as ComAtprotoLexiconResolveLexicon from './types/com/atproto/lexicon/resolveLexicon.js'
 import * as ComAtprotoLexiconSchema from './types/com/atproto/lexicon/schema.js'
@@ -692,8 +695,10 @@ export * as AppBskyNotificationUpdateSeen from './types/app/bsky/notification/up
 export * as AppBskyRichtextFacet from './types/app/bsky/richtext/facet.js'
 export * as AppBskyUnspeccedDefs from './types/app/bsky/unspecced/defs.js'
 export * as AppBskyUnspeccedGetAgeAssuranceState from './types/app/bsky/unspecced/getAgeAssuranceState.js'
+export * as AppBskyUnspeccedGetAtmosphereApps from './types/app/bsky/unspecced/getAtmosphereApps.js'
 export * as AppBskyUnspeccedGetAtmosphereExploreArticleRecommendations from './types/app/bsky/unspecced/getAtmosphereExploreArticleRecommendations.js'
 export * as AppBskyUnspeccedGetAtmosphereExploreTab from './types/app/bsky/unspecced/getAtmosphereExploreTab.js'
+export * as AppBskyUnspeccedGetAtmosphereTimeline from './types/app/bsky/unspecced/getAtmosphereTimeline.js'
 export * as AppBskyUnspeccedGetConfig from './types/app/bsky/unspecced/getConfig.js'
 export * as AppBskyUnspeccedGetOnboardingSuggestedStarterPacks from './types/app/bsky/unspecced/getOnboardingSuggestedStarterPacks.js'
 export * as AppBskyUnspeccedGetOnboardingSuggestedStarterPacksSkeleton from './types/app/bsky/unspecced/getOnboardingSuggestedStarterPacksSkeleton.js'
@@ -817,6 +822,7 @@ export * as ComAtprotoIdentitySubmitPlcOperation from './types/com/atproto/ident
 export * as ComAtprotoIdentityUpdateHandle from './types/com/atproto/identity/updateHandle.js'
 export * as ComAtprotoLabelDefs from './types/com/atproto/label/defs.js'
 export * as ComAtprotoLabelQueryLabels from './types/com/atproto/label/queryLabels.js'
+export * as ComAtprotoLabelRecord from './types/com/atproto/label/record.js'
 export * as ComAtprotoLabelSubscribeLabels from './types/com/atproto/label/subscribeLabels.js'
 export * as ComAtprotoLexiconResolveLexicon from './types/com/atproto/lexicon/resolveLexicon.js'
 export * as ComAtprotoLexiconSchema from './types/com/atproto/lexicon/schema.js'
@@ -3991,6 +3997,18 @@ export class AppBskyUnspeccedNS {
     )
   }
 
+  getAtmosphereApps(
+    params?: AppBskyUnspeccedGetAtmosphereApps.QueryParams,
+    opts?: AppBskyUnspeccedGetAtmosphereApps.CallOptions,
+  ): Promise<AppBskyUnspeccedGetAtmosphereApps.Response> {
+    return this._client.call(
+      'app.bsky.unspecced.getAtmosphereApps',
+      params,
+      undefined,
+      opts,
+    )
+  }
+
   getAtmosphereExploreArticleRecommendations(
     params?: AppBskyUnspeccedGetAtmosphereExploreArticleRecommendations.QueryParams,
     opts?: AppBskyUnspeccedGetAtmosphereExploreArticleRecommendations.CallOptions,
@@ -4009,6 +4027,18 @@ export class AppBskyUnspeccedNS {
   ): Promise<AppBskyUnspeccedGetAtmosphereExploreTab.Response> {
     return this._client.call(
       'app.bsky.unspecced.getAtmosphereExploreTab',
+      params,
+      undefined,
+      opts,
+    )
+  }
+
+  getAtmosphereTimeline(
+    params?: AppBskyUnspeccedGetAtmosphereTimeline.QueryParams,
+    opts?: AppBskyUnspeccedGetAtmosphereTimeline.CallOptions,
+  ): Promise<AppBskyUnspeccedGetAtmosphereTimeline.Response> {
+    return this._client.call(
+      'app.bsky.unspecced.getAtmosphereTimeline',
       params,
       undefined,
       opts,
@@ -5520,9 +5550,11 @@ export class ComAtprotoIdentityNS {
 
 export class ComAtprotoLabelNS {
   _client: XrpcClient
+  record: ComAtprotoLabelRecordRecord
 
   constructor(client: XrpcClient) {
     this._client = client
+    this.record = new ComAtprotoLabelRecordRecord(client)
   }
 
   queryLabels(
@@ -5534,6 +5566,89 @@ export class ComAtprotoLabelNS {
       params,
       undefined,
       opts,
+    )
+  }
+}
+
+export class ComAtprotoLabelRecordRecord {
+  _client: XrpcClient
+
+  constructor(client: XrpcClient) {
+    this._client = client
+  }
+
+  async list(
+    params: OmitKey<ComAtprotoRepoListRecords.QueryParams, 'collection'>,
+  ): Promise<{
+    cursor?: string
+    records: { uri: string; value: ComAtprotoLabelRecord.Record }[]
+  }> {
+    const res = await this._client.call('com.atproto.repo.listRecords', {
+      collection: 'com.atproto.label.record',
+      ...params,
+    })
+    return res.data
+  }
+
+  async get(
+    params: OmitKey<ComAtprotoRepoGetRecord.QueryParams, 'collection'>,
+  ): Promise<{
+    uri: string
+    cid: string
+    value: ComAtprotoLabelRecord.Record
+  }> {
+    const res = await this._client.call('com.atproto.repo.getRecord', {
+      collection: 'com.atproto.label.record',
+      ...params,
+    })
+    return res.data
+  }
+
+  async create(
+    params: OmitKey<
+      ComAtprotoRepoCreateRecord.InputSchema,
+      'collection' | 'record'
+    >,
+    record: Un$Typed<ComAtprotoLabelRecord.Record>,
+    headers?: Record<string, string>,
+  ): Promise<{ uri: string; cid: string }> {
+    const collection = 'com.atproto.label.record'
+    const res = await this._client.call(
+      'com.atproto.repo.createRecord',
+      undefined,
+      { collection, ...params, record: { ...record, $type: collection } },
+      { encoding: 'application/json', headers },
+    )
+    return res.data
+  }
+
+  async put(
+    params: OmitKey<
+      ComAtprotoRepoPutRecord.InputSchema,
+      'collection' | 'record'
+    >,
+    record: Un$Typed<ComAtprotoLabelRecord.Record>,
+    headers?: Record<string, string>,
+  ): Promise<{ uri: string; cid: string }> {
+    const collection = 'com.atproto.label.record'
+    const res = await this._client.call(
+      'com.atproto.repo.putRecord',
+      undefined,
+      { collection, ...params, record: { ...record, $type: collection } },
+      { encoding: 'application/json', headers },
+    )
+    return res.data
+  }
+
+  async delete(
+    params: OmitKey<ComAtprotoRepoDeleteRecord.InputSchema, 'collection'>,
+    headers?: Record<string, string>,
+  ): Promise<void> {
+    await this._client.call(
+      'com.atproto.repo.deleteRecord',
+      undefined,
+      { collection: 'com.atproto.label.record', ...params },
+      { headers },
     )
   }
 }

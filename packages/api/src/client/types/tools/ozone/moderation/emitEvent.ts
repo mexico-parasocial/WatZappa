@@ -109,6 +109,8 @@ export interface ReportAction {
   types?: string[]
   /** Target ALL reports on the subject. Excludes assigned and escalated reports. */
   all?: boolean
+  /** Target all eligible reports on the account and its owned subjects, including records, messages, and conversations. Only valid for account subjects and events that close reports. Excludes assigned, escalated, and actively assigned reports unless explicitly targeted by ID. */
+  allOwned?: boolean
   /** Note to send to reporter(s) when actioning their report */
   note?: string
   /** Set true when the report activities are created by an automated process. */

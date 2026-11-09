@@ -27,6 +27,8 @@ export interface InputSchema {
   reportTypes?: string[]
   /** Reports of these types (fully qualified reason NSIDs) are excluded from closure and left unchanged. When omitted or empty, no report types are excluded. */
   excludedReportTypes?: string[]
+  /** Optional existing moderation event that closes reports. It must target the exact subject or its owning account; account-wide closure requires an account event. The event is linked to each closed report and may predate the report. The link does not imply the action is still in effect. */
+  actionEventId?: number
   /** Optional moderator-only note recorded on each close activity. Not visible to reporters. */
   internalNote?: string
   /** Set true when this action is triggered by an automated process. Defaults to false. */

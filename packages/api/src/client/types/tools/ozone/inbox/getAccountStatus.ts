@@ -11,6 +11,7 @@ import {
   is$typed as _is$typed,
   type OmitKey,
 } from '../../../../util.js'
+import type * as ToolsOzoneInboxDefs from './defs.js'
 
 const is$typed = _is$typed,
   validate = _validate
@@ -26,6 +27,9 @@ export interface OutputSchema {
   /** DID of the moderation service returning this status. */
   src: string
   standing: 'good' | 'warning' | 'atRisk' | (string & {})
+  /** Whether the account currently has any active strikes. */
+  hasActiveStrikes?: boolean
+  enforcement?: ToolsOzoneInboxDefs.EnforcementView
   /** Newest account-status update or strike timestamp used to derive this standing, or the Unix epoch when neither exists. This is not a standing-transition timestamp; expiry can change standing without changing this value. */
   updatedAt: string
   /** Time at which the current suspension expires. Present only for a temporary suspension. */
