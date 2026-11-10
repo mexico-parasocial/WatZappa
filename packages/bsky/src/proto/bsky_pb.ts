@@ -4468,11 +4468,6 @@ export class ActorInfo extends Message<ActorInfo> {
    */
   allowGroupChatInvitesFrom = "";
 
-  /**
-   * @generated from field: string cabildeo_live_json = 23;
-   */
-  cabildeoLiveJson = "";
-
   constructor(data?: PartialMessage<ActorInfo>) {
     super();
     proto3.util.initPartial(data, this);
@@ -4501,7 +4496,6 @@ export class ActorInfo extends Message<ActorInfo> {
     { no: 19, name: "age_assurance_status", kind: "message", T: AgeAssuranceStatus, opt: true },
     { no: 21, name: "germ_record", kind: "message", T: Record },
     { no: 22, name: "allow_group_chat_invites_from", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 23, name: "cabildeo_live_json", kind: "scalar", T: 9 /* ScalarType.STRING */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ActorInfo {
@@ -15717,116 +15711,6 @@ export class GetParaDelegationCandidatesResponse extends Message<GetParaDelegati
 }
 
 /**
- * @generated from message bsky.PutParaCabildeoLivePresenceRequest
- */
-export class PutParaCabildeoLivePresenceRequest extends Message<PutParaCabildeoLivePresenceRequest> {
-  /**
-   * @generated from field: string actor_did = 1;
-   */
-  actorDid = "";
-
-  /**
-   * @generated from field: string cabildeo_uri = 2;
-   */
-  cabildeoUri = "";
-
-  /**
-   * @generated from field: string session_id = 3;
-   */
-  sessionId = "";
-
-  /**
-   * @generated from field: bool present = 4;
-   */
-  present = false;
-
-  /**
-   * @generated from field: string host_live_uri = 5;
-   */
-  hostLiveUri = "";
-
-  constructor(data?: PartialMessage<PutParaCabildeoLivePresenceRequest>) {
-    super();
-    proto3.util.initPartial(data, this);
-  }
-
-  static readonly runtime: typeof proto3 = proto3;
-  static readonly typeName = "bsky.PutParaCabildeoLivePresenceRequest";
-  static readonly fields: FieldList = proto3.util.newFieldList(() => [
-    { no: 1, name: "actor_did", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 2, name: "cabildeo_uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 3, name: "session_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 4, name: "present", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
-    { no: 5, name: "host_live_uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-  ]);
-
-  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): PutParaCabildeoLivePresenceRequest {
-    return new PutParaCabildeoLivePresenceRequest().fromBinary(bytes, options);
-  }
-
-  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): PutParaCabildeoLivePresenceRequest {
-    return new PutParaCabildeoLivePresenceRequest().fromJson(jsonValue, options);
-  }
-
-  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): PutParaCabildeoLivePresenceRequest {
-    return new PutParaCabildeoLivePresenceRequest().fromJsonString(jsonString, options);
-  }
-
-  static equals(a: PutParaCabildeoLivePresenceRequest | PlainMessage<PutParaCabildeoLivePresenceRequest> | undefined, b: PutParaCabildeoLivePresenceRequest | PlainMessage<PutParaCabildeoLivePresenceRequest> | undefined): boolean {
-    return proto3.util.equals(PutParaCabildeoLivePresenceRequest, a, b);
-  }
-}
-
-/**
- * @generated from message bsky.PutParaCabildeoLivePresenceResponse
- */
-export class PutParaCabildeoLivePresenceResponse extends Message<PutParaCabildeoLivePresenceResponse> {
-  /**
-   * @generated from field: string cabildeo_uri = 1;
-   */
-  cabildeoUri = "";
-
-  /**
-   * @generated from field: bool present = 2;
-   */
-  present = false;
-
-  /**
-   * @generated from field: string expires_at = 3;
-   */
-  expiresAt = "";
-
-  constructor(data?: PartialMessage<PutParaCabildeoLivePresenceResponse>) {
-    super();
-    proto3.util.initPartial(data, this);
-  }
-
-  static readonly runtime: typeof proto3 = proto3;
-  static readonly typeName = "bsky.PutParaCabildeoLivePresenceResponse";
-  static readonly fields: FieldList = proto3.util.newFieldList(() => [
-    { no: 1, name: "cabildeo_uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 2, name: "present", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
-    { no: 3, name: "expires_at", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-  ]);
-
-  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): PutParaCabildeoLivePresenceResponse {
-    return new PutParaCabildeoLivePresenceResponse().fromBinary(bytes, options);
-  }
-
-  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): PutParaCabildeoLivePresenceResponse {
-    return new PutParaCabildeoLivePresenceResponse().fromJson(jsonValue, options);
-  }
-
-  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): PutParaCabildeoLivePresenceResponse {
-    return new PutParaCabildeoLivePresenceResponse().fromJsonString(jsonString, options);
-  }
-
-  static equals(a: PutParaCabildeoLivePresenceResponse | PlainMessage<PutParaCabildeoLivePresenceResponse> | undefined, b: PutParaCabildeoLivePresenceResponse | PlainMessage<PutParaCabildeoLivePresenceResponse> | undefined): boolean {
-    return proto3.util.equals(PutParaCabildeoLivePresenceResponse, a, b);
-  }
-}
-
-/**
  * @generated from message bsky.ParaActorStatus
  */
 export class ParaActorStatus extends Message<ParaActorStatus> {
@@ -17234,6 +17118,64 @@ export class GetParaCommunityActivityResponse extends Message<GetParaCommunityAc
 }
 
 /**
+ * Offers and proposals still open in a community account. An owner or
+ * moderator sees all of them; anyone else sees only those addressed to them.
+ *
+ * @generated from message bsky.GetParaCommunityOpenOffersRequest
+ */
+export class GetParaCommunityOpenOffersRequest extends Message<GetParaCommunityOpenOffersRequest> {
+  /**
+   * @generated from field: string community = 1;
+   */
+  community = "";
+
+  /**
+   * @generated from field: string viewer_did = 2;
+   */
+  viewerDid = "";
+
+  /**
+   * @generated from field: int32 limit = 3;
+   */
+  limit = 0;
+
+  /**
+   * @generated from field: string cursor = 4;
+   */
+  cursor = "";
+
+  constructor(data?: PartialMessage<GetParaCommunityOpenOffersRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.GetParaCommunityOpenOffersRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "community", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "viewer_did", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "limit", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+    { no: 4, name: "cursor", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetParaCommunityOpenOffersRequest {
+    return new GetParaCommunityOpenOffersRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetParaCommunityOpenOffersRequest {
+    return new GetParaCommunityOpenOffersRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetParaCommunityOpenOffersRequest {
+    return new GetParaCommunityOpenOffersRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetParaCommunityOpenOffersRequest | PlainMessage<GetParaCommunityOpenOffersRequest> | undefined, b: GetParaCommunityOpenOffersRequest | PlainMessage<GetParaCommunityOpenOffersRequest> | undefined): boolean {
+    return proto3.util.equals(GetParaCommunityOpenOffersRequest, a, b);
+  }
+}
+
+/**
  * @generated from message bsky.GetParaCommunityWikiPagesRequest
  */
 export class GetParaCommunityWikiPagesRequest extends Message<GetParaCommunityWikiPagesRequest> {
@@ -18280,16 +18222,6 @@ export class ParaRoleHolder extends Message<ParaRoleHolder> {
    */
   evidence = "";
 
-  /**
-   * @generated from field: string event_uri = 6;
-   */
-  eventUri = "";
-
-  /**
-   * @generated from field: int32 event_version = 7;
-   */
-  eventVersion = 0;
-
   constructor(data?: PartialMessage<ParaRoleHolder>) {
     super();
     proto3.util.initPartial(data, this);
@@ -18303,8 +18235,6 @@ export class ParaRoleHolder extends Message<ParaRoleHolder> {
     { no: 3, name: "effective_at", kind: "scalar", T: 9 /* ScalarType.STRING */ },
     { no: 4, name: "expires_at", kind: "scalar", T: 9 /* ScalarType.STRING */ },
     { no: 5, name: "evidence", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 6, name: "event_uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 7, name: "event_version", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ParaRoleHolder {
@@ -18321,91 +18251,6 @@ export class ParaRoleHolder extends Message<ParaRoleHolder> {
 
   static equals(a: ParaRoleHolder | PlainMessage<ParaRoleHolder> | undefined, b: ParaRoleHolder | PlainMessage<ParaRoleHolder> | undefined): boolean {
     return proto3.util.equals(ParaRoleHolder, a, b);
-  }
-}
-
-/**
- * @generated from message bsky.ParaRoleOffer
- */
-export class ParaRoleOffer extends Message<ParaRoleOffer> {
-  /**
-   * @generated from field: string uri = 1;
-   */
-  uri = "";
-
-  /**
-   * @generated from field: string role = 2;
-   */
-  role = "";
-
-  /**
-   * @generated from field: string subject = 3;
-   */
-  subject = "";
-
-  /**
-   * @generated from field: string offered_by = 4;
-   */
-  offeredBy = "";
-
-  /**
-   * @generated from field: string created_at = 5;
-   */
-  createdAt = "";
-
-  /**
-   * @generated from field: string acceptance_uri = 6;
-   */
-  acceptanceUri = "";
-
-  /**
-   * @generated from field: string accepted_at = 7;
-   */
-  acceptedAt = "";
-
-  /**
-   * @generated from field: string subject_event_uri = 8;
-   */
-  subjectEventUri = "";
-
-  /**
-   * @generated from field: int32 subject_event_version = 9;
-   */
-  subjectEventVersion = 0;
-
-  constructor(data?: PartialMessage<ParaRoleOffer>) {
-    super();
-    proto3.util.initPartial(data, this);
-  }
-
-  static readonly runtime: typeof proto3 = proto3;
-  static readonly typeName = "bsky.ParaRoleOffer";
-  static readonly fields: FieldList = proto3.util.newFieldList(() => [
-    { no: 1, name: "uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 2, name: "role", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 3, name: "subject", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 4, name: "offered_by", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 5, name: "created_at", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 6, name: "acceptance_uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 7, name: "accepted_at", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 8, name: "subject_event_uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
-    { no: 9, name: "subject_event_version", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
-  ]);
-
-  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ParaRoleOffer {
-    return new ParaRoleOffer().fromBinary(bytes, options);
-  }
-
-  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ParaRoleOffer {
-    return new ParaRoleOffer().fromJson(jsonValue, options);
-  }
-
-  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ParaRoleOffer {
-    return new ParaRoleOffer().fromJsonString(jsonString, options);
-  }
-
-  static equals(a: ParaRoleOffer | PlainMessage<ParaRoleOffer> | undefined, b: ParaRoleOffer | PlainMessage<ParaRoleOffer> | undefined): boolean {
-    return proto3.util.equals(ParaRoleOffer, a, b);
   }
 }
 
@@ -20014,11 +19859,6 @@ export class GetParaCommunityGovernanceResponse extends Message<GetParaCommunity
    */
   roleHolders: ParaRoleHolder[] = [];
 
-  /**
-   * @generated from field: repeated bsky.ParaRoleOffer role_offers = 14;
-   */
-  roleOffers: ParaRoleOffer[] = [];
-
   constructor(data?: PartialMessage<GetParaCommunityGovernanceResponse>) {
     super();
     proto3.util.initPartial(data, this);
@@ -20039,7 +19879,6 @@ export class GetParaCommunityGovernanceResponse extends Message<GetParaCommunity
     { no: 11, name: "authority_event_version", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
     { no: 12, name: "role_definitions", kind: "message", T: ParaRoleDefinition, repeated: true },
     { no: 13, name: "role_holders", kind: "message", T: ParaRoleHolder, repeated: true },
-    { no: 14, name: "role_offers", kind: "message", T: ParaRoleOffer, repeated: true },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetParaCommunityGovernanceResponse {
