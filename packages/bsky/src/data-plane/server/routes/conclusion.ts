@@ -120,9 +120,14 @@ export function makeConclusionReader(db: Database) {
         if (!pin.pinned || pin.kind !== 'megathread') continue
         const data = JSON.parse(pin.json) as {
           pollUri?: string
+          previousPollUris?: unknown
           threadUri?: string
         }
-        if (data.pollUri !== cabildeoUri || !data.threadUri) continue
+        const hasPoll =
+          data.pollUri === cabildeoUri ||
+          (Array.isArray(data.previousPollUris) &&
+            data.previousPollUris.includes(cabildeoUri))
+        if (!hasPoll || !data.threadUri) continue
         if (threadSlug) return empty
         threadSlug = pin.slug
       }

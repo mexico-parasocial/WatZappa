@@ -10,13 +10,7 @@ import { lexAppAccessToDb, lexPolicyToDb, toLexConfig } from './config.js'
 type LexPolicy = com.atproto.simplespace.createSpace.$InputBody['readPolicy']
 type LexAppAccess = com.atproto.simplespace.createSpace.$InputBody['appAccess']
 
-/**
- * The simplespace host, reduced from the reference PDS (see packages/space/SOURCE)
- * to what an owner-only space needs: create, read, reconfigure and delete it. This
- * server issues no space credentials and adds no members yet, so the only policy
- * it accepts is a member list; a public or managing-app policy would promise
- * readers it cannot serve, and would open the space the day credentials ship.
- */
+/** Owner management accepts only member lists. Community rosters are maintained by the chain. */
 export class SimpleSpaceManager {
   constructor(public actorStore: ActorStore) {}
 

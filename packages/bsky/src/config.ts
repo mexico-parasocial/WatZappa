@@ -92,6 +92,7 @@ export interface ServerConfigValues {
   // moderation and administration
   modServiceDid: DidString
   adminPasswords: string[]
+  spaceSyncEnabled?: boolean
   paraAuthorityServiceToken?: string
   labelsFromIssuerDids?: DidString[]
   indexedAtEpoch?: Date
@@ -488,6 +489,7 @@ export class ServerConfig {
       blobRateLimitBypassKey,
       blobRateLimitBypassHostname,
       adminPasswords,
+      spaceSyncEnabled: process.env.BSKY_SPACE_SYNC_ENABLED === 'true',
       paraAuthorityServiceToken:
         process.env.PARA_AUTHORITY_SERVICE_TOKEN || undefined,
       modServiceDid,
@@ -726,6 +728,10 @@ export class ServerConfig {
 
   get handleResolveNameservers() {
     return this.cfg.handleResolveNameservers
+  }
+
+  get spaceSyncEnabled() {
+    return this.cfg.spaceSyncEnabled ?? false
   }
 
   get paraAuthorityServiceToken() {

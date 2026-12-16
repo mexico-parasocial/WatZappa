@@ -2,6 +2,7 @@ export interface SpaceCredentialRecipient {
   space: string
   serviceDid: string
   serviceEndpoint: string
+  registeredBy: string | null
   // Stored rather than derived, so reads are a plain comparison against now.
   expiresAt: string
 }

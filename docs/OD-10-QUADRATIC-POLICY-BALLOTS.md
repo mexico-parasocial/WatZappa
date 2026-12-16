@@ -392,6 +392,22 @@ certified` (`records.ts:139-140`). El cliente PARA convierte `official` en
    - **El aviso en el cliente PARA:** proponer votar con la identidad que es
      miembro, y advertir antes de gastar créditos en un voto que no contaría.
 
+8. **El quórum no es una compuerta de participación.** **Decidido e
+   implementado el 2026-11-10** (sin commit). Con una compuerta, una boleta en
+   contra completaba el quórum que dejaba aprobar la política: nueve boletas
+   de +2 con quórum de diez no contaban, y con una décima de -1 la política
+   quedaba aprobada. A quien se oponía le convenía no votar. Ahora
+   `policyTallyOutcome` (`@atproto/common`) lee el promedio contando cada
+   boleta que falta para el quórum como la boleta más leve en contra del lado
+   que va ganando: una política va aprobada solo si lo seguiría estando con el
+   quórum completado por boletas de -1, y va rechazada solo si lo seguiría
+   estando con boletas de +1. Una política muy inclinada puede tener lectura
+   antes de que `voteCount` llegue a `quorumTarget`, y `quorumMet` pasa a
+   decir que las boletas que faltan ya no pueden cambiar `outcome`.
+   `evaluateAssemblyVote` sigue la misma idea: la proporción que aprueba se
+   toma sobre las boletas emitidas o sobre el quórum, lo que sea mayor. Lo
+   fija `community-assembly.test.ts`.
+
 ## 8. Antes de construir
 
 - [x] Firmar §7.1 a §7.7 (2026-11-06).

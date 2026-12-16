@@ -369,7 +369,9 @@ import * as ComParaCollectionDeleteCollection from './types/com/para/collection/
 import * as ComParaCollectionGetCollection from './types/com/para/collection/getCollection.js'
 import * as ComParaCollectionListCollections from './types/com/para/collection/listCollections.js'
 import * as ComParaCollectionUpdateCollection from './types/com/para/collection/updateCollection.js'
+import * as ComParaCommunityActivityAcknowledgement from './types/com/para/community/activityAcknowledgement.js'
 import * as ComParaCommunityActivityLedgerEntry from './types/com/para/community/activityLedgerEntry.js'
+import * as ComParaCommunityActivityMeasurement from './types/com/para/community/activityMeasurement.js'
 import * as ComParaCommunityBriefingPack from './types/com/para/community/briefingPack.js'
 import * as ComParaCommunityCivicTree from './types/com/para/community/civicTree.js'
 import * as ComParaCommunityCivicTreeAcceptSuggestion from './types/com/para/community/civicTree/acceptSuggestion.js'
@@ -919,7 +921,9 @@ export * as ComParaCollectionDeleteCollection from './types/com/para/collection/
 export * as ComParaCollectionGetCollection from './types/com/para/collection/getCollection.js'
 export * as ComParaCollectionListCollections from './types/com/para/collection/listCollections.js'
 export * as ComParaCollectionUpdateCollection from './types/com/para/collection/updateCollection.js'
+export * as ComParaCommunityActivityAcknowledgement from './types/com/para/community/activityAcknowledgement.js'
 export * as ComParaCommunityActivityLedgerEntry from './types/com/para/community/activityLedgerEntry.js'
+export * as ComParaCommunityActivityMeasurement from './types/com/para/community/activityMeasurement.js'
 export * as ComParaCommunityBriefingPack from './types/com/para/community/briefingPack.js'
 export * as ComParaCommunityCivicTree from './types/com/para/community/civicTree.js'
 export * as ComParaCommunityCivicTreeAcceptSuggestion from './types/com/para/community/civicTree/acceptSuggestion.js'
@@ -7806,7 +7810,9 @@ export class ComParaCollectionNS {
 
 export class ComParaCommunityNS {
   _client: XrpcClient
+  activityAcknowledgement: ComParaCommunityActivityAcknowledgementRecord
   activityLedgerEntry: ComParaCommunityActivityLedgerEntryRecord
+  activityMeasurement: ComParaCommunityActivityMeasurementRecord
   briefingPack: ComParaCommunityBriefingPackRecord
   civicTree: ComParaCommunityCivicTreeRecord
   civicTreeVote: ComParaCommunityCivicTreeVoteRecord
@@ -7826,7 +7832,12 @@ export class ComParaCommunityNS {
   constructor(client: XrpcClient) {
     this._client = client
     this.civicTree = new ComParaCommunityCivicTreeNS(client)
+    this.activityAcknowledgement =
+      new ComParaCommunityActivityAcknowledgementRecord(client)
     this.activityLedgerEntry = new ComParaCommunityActivityLedgerEntryRecord(
+      client,
+    )
+    this.activityMeasurement = new ComParaCommunityActivityMeasurementRecord(
       client,
     )
     this.briefingPack = new ComParaCommunityBriefingPackRecord(client)
@@ -8862,6 +8873,92 @@ export class ComParaCommunityCivicTreeRelationshipRecord {
   }
 }
 
+export class ComParaCommunityActivityAcknowledgementRecord {
+  _client: XrpcClient
+
+  constructor(client: XrpcClient) {
+    this._client = client
+  }
+
+  async list(
+    params: OmitKey<ComAtprotoRepoListRecords.QueryParams, 'collection'>,
+  ): Promise<{
+    cursor?: string
+    records: {
+      uri: string
+      value: ComParaCommunityActivityAcknowledgement.Record
+    }[]
+  }> {
+    const res = await this._client.call('com.atproto.repo.listRecords', {
+      collection: 'com.para.community.activityAcknowledgement',
+      ...params,
+    })
+    return res.data
+  }
+
+  async get(
+    params: OmitKey<ComAtprotoRepoGetRecord.QueryParams, 'collection'>,
+  ): Promise<{
+    uri: string
+    cid: string
+    value: ComParaCommunityActivityAcknowledgement.Record
+  }> {
+    const res = await this._client.call('com.atproto.repo.getRecord', {
+      collection: 'com.para.community.activityAcknowledgement',
+      ...params,
+    })
+    return res.data
+  }
+
+  async create(
+    params: OmitKey<
+      ComAtprotoRepoCreateRecord.InputSchema,
+      'collection' | 'record'
+    >,
+    record: Un$Typed<ComParaCommunityActivityAcknowledgement.Record>,
+    headers?: Record<string, string>,
+  ): Promise<{ uri: string; cid: string }> {
+    const collection = 'com.para.community.activityAcknowledgement'
+    const res = await this._client.call(
+      'com.atproto.repo.createRecord',
+      undefined,
+      { collection, ...params, record: { ...record, $type: collection } },
+      { encoding: 'application/json', headers },
+    )
+    return res.data
+  }
+
+  async put(
+    params: OmitKey<
+      ComAtprotoRepoPutRecord.InputSchema,
+      'collection' | 'record'
+    >,
+    record: Un$Typed<ComParaCommunityActivityAcknowledgement.Record>,
+    headers?: Record<string, string>,
+  ): Promise<{ uri: string; cid: string }> {
+    const collection = 'com.para.community.activityAcknowledgement'
+    const res = await this._client.call(
+      'com.atproto.repo.putRecord',
+      undefined,
+      { collection, ...params, record: { ...record, $type: collection } },
+      { encoding: 'application/json', headers },
+    )
+    return res.data
+  }
+
+  async delete(
+    params: OmitKey<ComAtprotoRepoDeleteRecord.InputSchema, 'collection'>,
+    headers?: Record<string, string>,
+  ): Promise<void> {
+    await this._client.call(
+      'com.atproto.repo.deleteRecord',
+      undefined,
+      { collection: 'com.para.community.activityAcknowledgement', ...params },
+      { headers },
+    )
+  }
+}
+
 export class ComParaCommunityActivityLedgerEntryRecord {
   _client: XrpcClient
 
@@ -8943,6 +9040,92 @@ export class ComParaCommunityActivityLedgerEntryRecord {
       'com.atproto.repo.deleteRecord',
       undefined,
       { collection: 'com.para.community.activityLedgerEntry', ...params },
+      { headers },
+    )
+  }
+}
+
+export class ComParaCommunityActivityMeasurementRecord {
+  _client: XrpcClient
+
+  constructor(client: XrpcClient) {
+    this._client = client
+  }
+
+  async list(
+    params: OmitKey<ComAtprotoRepoListRecords.QueryParams, 'collection'>,
+  ): Promise<{
+    cursor?: string
+    records: {
+      uri: string
+      value: ComParaCommunityActivityMeasurement.Record
+    }[]
+  }> {
+    const res = await this._client.call('com.atproto.repo.listRecords', {
+      collection: 'com.para.community.activityMeasurement',
+      ...params,
+    })
+    return res.data
+  }
+
+  async get(
+    params: OmitKey<ComAtprotoRepoGetRecord.QueryParams, 'collection'>,
+  ): Promise<{
+    uri: string
+    cid: string
+    value: ComParaCommunityActivityMeasurement.Record
+  }> {
+    const res = await this._client.call('com.atproto.repo.getRecord', {
+      collection: 'com.para.community.activityMeasurement',
+      ...params,
+    })
+    return res.data
+  }
+
+  async create(
+    params: OmitKey<
+      ComAtprotoRepoCreateRecord.InputSchema,
+      'collection' | 'record'
+    >,
+    record: Un$Typed<ComParaCommunityActivityMeasurement.Record>,
+    headers?: Record<string, string>,
+  ): Promise<{ uri: string; cid: string }> {
+    const collection = 'com.para.community.activityMeasurement'
+    const res = await this._client.call(
+      'com.atproto.repo.createRecord',
+      undefined,
+      { collection, ...params, record: { ...record, $type: collection } },
+      { encoding: 'application/json', headers },
+    )
+    return res.data
+  }
+
+  async put(
+    params: OmitKey<
+      ComAtprotoRepoPutRecord.InputSchema,
+      'collection' | 'record'
+    >,
+    record: Un$Typed<ComParaCommunityActivityMeasurement.Record>,
+    headers?: Record<string, string>,
+  ): Promise<{ uri: string; cid: string }> {
+    const collection = 'com.para.community.activityMeasurement'
+    const res = await this._client.call(
+      'com.atproto.repo.putRecord',
+      undefined,
+      { collection, ...params, record: { ...record, $type: collection } },
+      { encoding: 'application/json', headers },
+    )
+    return res.data
+  }
+
+  async delete(
+    params: OmitKey<ComAtprotoRepoDeleteRecord.InputSchema, 'collection'>,
+    headers?: Record<string, string>,
+  ): Promise<void> {
+    await this._client.call(
+      'com.atproto.repo.deleteRecord',
+      undefined,
+      { collection: 'com.para.community.activityMeasurement', ...params },
       { headers },
     )
   }

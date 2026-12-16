@@ -253,6 +253,7 @@ export interface PolicyTally {
   signalAverage: string
   eligibleVoterCount: number
   quorumTarget: number
+  /** True once the ballots missing from `quorumTarget` could no longer change `outcome`, so a lopsided policy meets it before `voteCount` reaches `quorumTarget`. Each missing ballot is read as the mildest ballot against the leading side, so a ballot never completes a quorum for the side it opposes. */
   quorumMet: boolean
   /** DEPRECATED 2026-11-06 (OD-10 §7.6), always false; to be removed. It came from the author's own post metadata, so it never established that an official account published the policy, and a policy result no longer depends on who published it. */
   official: boolean

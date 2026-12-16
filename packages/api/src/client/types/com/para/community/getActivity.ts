@@ -25,6 +25,10 @@ export type InputSchema = undefined
 export interface OutputSchema {
   activity: ComParaCommunityListActivities.ActivityView
   ledger: LedgerEntryView[]
+  /** Oldest first by measuredAt. */
+  measurements: MeasurementView[]
+  /** The latest answer per author, subject and role. */
+  acknowledgements: AcknowledgementView[]
 }
 
 export interface CallOptions {
@@ -70,4 +74,56 @@ export function isLedgerEntryView<V>(v: V) {
 
 export function validateLedgerEntryView<V>(v: V) {
   return validate<LedgerEntryView & V>(v, id, hashLedgerEntryView)
+}
+
+export interface MeasurementView {
+  $type?: 'com.para.community.getActivity#measurementView'
+  uri: string
+  cid: string
+  author: string
+  /** Written by one of the community's current organizers. Any other measurement is an independent count. */
+  official: boolean
+  /** The record was changed after it was first indexed. `record` is always the first version. */
+  edited: boolean
+  /** The first indexed version of the com.para.community.activityMeasurement record. */
+  record: { [_ in string]: unknown }
+  indexedAt: string
+}
+
+const hashMeasurementView = 'measurementView'
+
+export function isMeasurementView<V>(v: V) {
+  return is$typed(v, id, hashMeasurementView)
+}
+
+export function validateMeasurementView<V>(v: V) {
+  return validate<MeasurementView & V>(v, id, hashMeasurementView)
+}
+
+export interface AcknowledgementView {
+  $type?: 'com.para.community.getActivity#acknowledgementView'
+  uri: string
+  cid: string
+  author: string
+  role: 'recipient' | 'contributor' | (string & {})
+  response: 'accepted' | 'rejected' | 'partial' | (string & {})
+  /** The ledger entry or activity answered. */
+  subjectUri: string
+  /** The acknowledgement pins the version of its subject served now. False means the subject changed after it was answered. */
+  current: boolean
+  /** The record was changed after it was first indexed. `record` is always the first version. */
+  edited: boolean
+  /** The first indexed version of the com.para.community.activityAcknowledgement record. */
+  record: { [_ in string]: unknown }
+  indexedAt: string
+}
+
+const hashAcknowledgementView = 'acknowledgementView'
+
+export function isAcknowledgementView<V>(v: V) {
+  return is$typed(v, id, hashAcknowledgementView)
+}
+
+export function validateAcknowledgementView<V>(v: V) {
+  return validate<AcknowledgementView & V>(v, id, hashAcknowledgementView)
 }

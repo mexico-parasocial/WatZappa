@@ -398,6 +398,41 @@ export function validateBriefingPackView<V>(v: V) {
   return validate<BriefingPackView & V>(v, id, hashBriefingPackView)
 }
 
+/** Someone credited with work on a community activity. Give `did` for a person or organization on the network, `name` for one who is not; at least one of the two. Being listed is the organizer's claim only: it counts as confirmed once that DID publishes a com.para.community.activityAcknowledgement accepting the activity. */
+export interface ActivityContributor {
+  $type?: 'com.para.community.defs#activityContributor'
+  did?: string
+  /** Public name of a contributor without an account. Never a private person's name without their consent. */
+  name?: string
+  role:
+    | 'organizer'
+    | 'facilitator'
+    | 'speaker'
+    | 'volunteer'
+    | 'logistics'
+    | 'safety'
+    | 'treasurer'
+    | 'signature_collector'
+    | 'notary'
+    | 'sponsor'
+    | 'partner_organization'
+    | (string & {})
+  /** What this contributor did, in the organizer's words. */
+  roleDescription?: string
+  /** Relative share of the work. Only meaningful compared with the other contributors of the same activity; weights need not add up to any total. Omit when contributions are not being weighed. */
+  weight?: number
+}
+
+const hashActivityContributor = 'activityContributor'
+
+export function isActivityContributor<V>(v: V) {
+  return is$typed(v, id, hashActivityContributor)
+}
+
+export function validateActivityContributor<V>(v: V) {
+  return validate<ActivityContributor & V>(v, id, hashActivityContributor)
+}
+
 export interface ObsidianFileView {
   $type?: 'com.para.community.defs#obsidianFileView'
   path: string

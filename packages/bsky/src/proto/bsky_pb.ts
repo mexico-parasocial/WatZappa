@@ -17088,6 +17088,16 @@ export class GetParaCommunityActivityResponse extends Message<GetParaCommunityAc
    */
   ledgerJson = "";
 
+  /**
+   * @generated from field: string measurements_json = 3;
+   */
+  measurementsJson = "";
+
+  /**
+   * @generated from field: string acknowledgements_json = 4;
+   */
+  acknowledgementsJson = "";
+
   constructor(data?: PartialMessage<GetParaCommunityActivityResponse>) {
     super();
     proto3.util.initPartial(data, this);
@@ -17098,6 +17108,8 @@ export class GetParaCommunityActivityResponse extends Message<GetParaCommunityAc
   static readonly fields: FieldList = proto3.util.newFieldList(() => [
     { no: 1, name: "activity_json", kind: "scalar", T: 9 /* ScalarType.STRING */ },
     { no: 2, name: "ledger_json", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "measurements_json", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "acknowledgements_json", kind: "scalar", T: 9 /* ScalarType.STRING */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetParaCommunityActivityResponse {

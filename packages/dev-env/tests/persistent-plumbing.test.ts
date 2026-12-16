@@ -29,10 +29,14 @@ describe('persistent dev-env plumbing', () => {
     )
     expect(launcher).toContain('.dev-env-data')
     expect(launcher).toContain(
-      'DB_POSTGRES_URL=postgresql://pg:password@127.0.0.1:5434/postgres',
+      'DB_POSTGRES_URL="postgresql://pg:password@127.0.0.1:${DEV_ENV_PG_PORT:-5434}/postgres"',
     )
-    expect(launcher).toContain('REDIS_HOST=127.0.0.1:6381')
-    expect(launcher).toContain('DB_POSTGRES_SCHEMA=para_local')
+    expect(launcher).toContain(
+      'REDIS_HOST="127.0.0.1:${DEV_ENV_REDIS_PORT:-6381}"',
+    )
+    expect(launcher).toContain(
+      'DB_POSTGRES_SCHEMA="${DB_POSTGRES_SCHEMA:-para_local}"',
+    )
     expect(launcher).toContain('DEV_ENV_SKIP_PARA_DEMO_SEED=1')
     expect(launcher).toContain('DEV_ENV_SEED_MEMES_ON_START=1')
     expect(launcher).toContain('repair-dev-pds-migrations.mjs')
@@ -49,6 +53,7 @@ describe('persistent dev-env plumbing', () => {
         dbPostgresSchema: 'dev',
         pds: {
           port: 2583,
+          spacesEnabled: false,
           hostname: 'localhost',
           enableDidDocWithSession: true,
           dataDirectory: undefined,
@@ -144,4 +149,14 @@ describe('persistent dev-env plumbing', () => {
       inviteRequired: false,
     })
   })
+})
+
+it('requires explicit opt-in for the local PDS Spaces routes', () => {
+  expect(buildDevEnvRuntimeConfig({}).networkParams.pds.spacesEnabled).toBe(
+    false,
+  )
+  expect(
+    buildDevEnvRuntimeConfig({ PDS_SPACES_ENABLED: '1' }).networkParams.pds
+      .spacesEnabled,
+  ).toBe(true)
 })

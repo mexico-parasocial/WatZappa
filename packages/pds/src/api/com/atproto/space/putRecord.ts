@@ -8,7 +8,8 @@ import {
   prepareUpdate,
   spaceRecordUri,
 } from '../../../../repo/index.js'
-import { asRequestError, assertOwnSpace } from './util.js'
+import { asRequestError } from './util.js'
+import { assertSpaceWrite } from './write-access.js'
 
 export default function (server: Server, ctx: AppContext) {
   server.add(com.atproto.space.putRecord, {
@@ -40,36 +41,41 @@ export default function (server: Server, ctx: AppContext) {
       if (repo !== did) {
         throw new ForbiddenError('repo must match authenticated user')
       }
-      assertOwnSpace(space, did)
+      await assertSpaceWrite(ctx, space, did)
 
       await ctx.actorStore.ensureLatestSchema(did)
-      const write = await ctx.actorStore.transact(did, async (actorTxn) => {
-        // Resolve to what this write actually is, so an app granted only `update`
-        // isn't asked for `create` too.
-        const uri = spaceRecordUri(space, did, collection, rkey)
-        const exists = await actorTxn.space.hasRecord(uri.toString())
+      const { write, commit } = await ctx.actorStore.transact(
+        did,
+        async (actorTxn) => {
+          // Resolve to what this write actually is, so an app granted only `update`
+          // isn't asked for `create` too.
+          const uri = spaceRecordUri(space, did, collection, rkey)
+          const exists = await actorTxn.space.hasRecord(uri.toString())
 
-        auth.credentials.permissions.assertSpaceRef(space, {
-          action: exists ? 'update' : 'create',
-          collection,
-        })
+          auth.credentials.permissions.assertSpaceRef(space, {
+            action: exists ? 'update' : 'create',
+            collection,
+          })
 
-        const writeInfo = {
-          did,
-          space,
-          collection,
-          rkey,
-          record,
-          validate: input.body.validate,
-        }
-        const write = await asRequestError<PreparedCreate | PreparedUpdate>(
-          () => (exists ? prepareUpdate(writeInfo) : prepareCreate(writeInfo)),
-        )
+          const writeInfo = {
+            did,
+            space,
+            collection,
+            rkey,
+            record,
+            validate: input.body.validate,
+          }
+          const write = await asRequestError<PreparedCreate | PreparedUpdate>(
+            () =>
+              exists ? prepareUpdate(writeInfo) : prepareCreate(writeInfo),
+          )
 
-        await actorTxn.space.applyWrites(space, [write])
-        return write
-      })
+          const commit = await actorTxn.space.applyWrites(space, [write])
+          return { write, commit }
+        },
+      )
 
+      await ctx.spaceWriteNotifications.notify(space, did, commit)
       return {
         encoding: 'application/json' as const,
         body: {

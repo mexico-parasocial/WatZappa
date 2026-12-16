@@ -1,13 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import {
-  HOUR,
-  MINUTE,
-  SECOND,
-  getPdsEndpoint,
-  getServiceEndpoint,
-} from '@atproto/common'
+import { HOUR, MINUTE, SECOND } from '@atproto/common'
 import { XrpcError } from '@atproto/lex-client'
-import { SpaceRef, type SpaceRefString, isValidDid } from '@atproto/syntax'
+import { SpaceRef, type SpaceRefString } from '@atproto/syntax'
 import type {
   AccountDb,
   SpaceDeletedNotificationRetry,
@@ -15,6 +9,7 @@ import type {
 import type { AppContext } from './context.js'
 import { com } from './lexicons/index.js'
 import { spaceLogger } from './logger.js'
+import { resolveSpaceService } from './space-service.js'
 
 export type SpaceDeletionState = 'deleted' | 'active' | 'missing' | 'paused'
 export type SpaceDeletionRecipient = { serviceDid: string; expiresAt: string }
@@ -213,25 +208,18 @@ export function createSpaceDeletionNotifications(
       return row?.deletedAt ? 'deleted' : 'active'
     },
     deliver: async (space, service, signal) => {
-      const [did, fragment] = service.split('#')
-      if (!isValidDid(did)) throw new Error('Invalid registered syncer DID')
-      const doc = await ctx.idResolver.did.resolve(did)
-      const endpoint =
-        doc &&
-        (fragment
-          ? getServiceEndpoint(doc, { id: `#${fragment}` })
-          : getPdsEndpoint(doc))
+      const endpoint = await resolveSpaceService(ctx.idResolver, service)
       if (!endpoint) throw new Error('Cannot resolve registered syncer')
       const { spaceDid } = SpaceRef.parse(space)
       const method = com.atproto.space.notifySpaceDeleted
-      const headers = await ctx.serviceAuthHeaders(
+      const { headers } = await ctx.serviceAuthHeaders(
         spaceDid,
         service,
         method.$lxm,
       )
       await ctx
         .safeClient(endpoint)
-        .call(method, { space }, { headers, signal })
+        .xrpc(method, { body: { space }, headers, signal })
     },
   })
 }

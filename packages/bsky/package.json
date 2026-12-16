@@ -47,6 +47,7 @@
     "@atproto/lex-json": "workspace:^",
     "@atproto/lex-schema": "workspace:^",
     "@atproto/repo": "workspace:^",
+    "@atproto/space": "workspace:^",
     "@atproto/sync": "workspace:^",
     "@atproto/syntax": "workspace:^",
     "@atproto/xrpc-server": "workspace:^",

@@ -42,6 +42,8 @@ export interface Main {
     | (string & {})
   /** For donation entries: the allocation recipient that received the funds. */
   recipient?: string
+  /** For donation entries: the account that received the funds, when it has one. Only this DID can confirm receipt with a com.para.community.activityAcknowledgement. */
+  recipientDid?: string
   receiptUrl?: string
   occurredAt: string
   createdAt: string

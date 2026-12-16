@@ -10,6 +10,7 @@ import {
   is$typed as _is$typed,
   type OmitKey,
 } from '../../../../util.js'
+import type * as ComParaCommunityDefs from './defs.js'
 
 const is$typed = _is$typed,
   validate = _validate
@@ -31,6 +32,8 @@ export interface Main {
     | $Typed<Cabildeo>
     | { $type: string }
   links?: string[]
+  /** Who did the work, beyond the organizer in createdBy. */
+  contributors?: ComParaCommunityDefs.ActivityContributor[]
   createdBy: string
   createdAt: string
   updatedAt: string
@@ -90,6 +93,7 @@ export interface SignatureDrive {
   instrumentTitle: string
   instrumentUrl?: string
   targetSignatures: number
+  /** The organizer's latest running total. The dated history, with method and evidence, lives in com.para.community.activityMeasurement records. */
   signaturesCollected?: number
   deadline?: string
   collectionPoints?: string[]

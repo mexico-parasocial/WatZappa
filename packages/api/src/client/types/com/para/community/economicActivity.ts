@@ -10,6 +10,7 @@ import {
   is$typed as _is$typed,
   type OmitKey,
 } from '../../../../util.js'
+import type * as ComParaCommunityDefs from './defs.js'
 
 const is$typed = _is$typed,
   validate = _validate
@@ -28,6 +29,8 @@ export interface Main {
     $Typed<Sale> | $Typed<Raffle> | $Typed<Fundraiser> | { $type: string }
   financialPlan: FinancialPlan
   links?: string[]
+  /** Who did the work, beyond the organizer in createdBy. */
+  contributors?: ComParaCommunityDefs.ActivityContributor[]
   createdBy: string
   createdAt: string
   updatedAt: string

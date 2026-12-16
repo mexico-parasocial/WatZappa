@@ -24,7 +24,10 @@ export interface Main {
   body: string
   /** For megathreads: the post that hosts the discussion. */
   threadUri?: string
+  /** The latest poll in this discussion. */
   pollUri?: string
+  /** Earlier voting rounds in publication order, oldest first. */
+  previousPollUris?: string[]
   pinned?: boolean
   sortOrder?: number
   createdBy: string

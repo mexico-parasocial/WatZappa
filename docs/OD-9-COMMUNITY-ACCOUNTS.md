@@ -246,8 +246,42 @@ roster.
   holds office.
 - **Spaces are an additive layer.** They stay behind `PDS_SPACES_ENABLED`, and
   phases 2–5 do not depend on them. Building on the alpha is acceptable for
-  community-private data. The constraints in `AGENTS.md` (owner-governed
-  writes, no blobs, 501 for other space methods) still apply.
+  community-private data. Only the authenticated writer can change their
+  own repo. Blobs remain unsupported.
+- **Members come from the chain.** With Spaces enabled, a community owns the
+  space `com.para.space.community` / `members`. `appendCommunityEvent` projects
+  the event's member changes into that space's member list in the same
+  transaction (`para/community/space.ts`); nothing else writes the list.
+  Local configuration reads and credential issuance check the fold through
+  `isCommunitySpaceMember` because a suspension can expire between events.
+  Both require an OAuth `read` grant for this space. A delegation is valid
+  for one exchange by the same local subject. The PDS uses the OAuth replay
+  store, so multiple workers must share Redis. In-memory replay protection
+  lasts only for the lifetime of one process.
+  Credentials bind a P-256 key for 60 seconds. The authority stores the
+  credential digest, member DID, authority DID and expiry in its account
+  database. Expired entries are refused immediately and pruned on issuance.
+  This keeps the member DID off the wire while allowing each signed request
+  to recheck the chain. Record and commit responses use the pinned KEM/MAC
+  protocol. Sign for the community DID to discover writers through `listRepos`,
+  then sign for each writer DID to read that repo.
+- **Contributions stay in the writer's repo.** A local member needs the
+  collection and action grant for the community space. After each commit,
+  the writer's PDS queues the revision and LtHash digest and immediately
+  calls the local authority. Retry rows coalesce by writer and space and
+  expire after one day. The authority also accepts service-authenticated
+  `notifyWrite` requests. It checks active membership and sequences only
+  newer revisions. The writer index is a discovery hint, never a roster or
+  proof of record contents.
+- **Sync services renew daily.** A signed credential addressed to the authority
+  can register a service DID with an optional fragment. Renewal replaces the
+  registration and binds it to the renewing member. Removing or suspending
+  that member removes the registration in the same transaction. Delivery
+  rechecks the subscription and the member, resolves the service again and
+  sends the writer DID, revisions and digest under authority service auth.
+  Delivery is best effort. A gap in `prevSpaceRev` requires reconciliation
+  through `listRepos`. Withdrawal works even if the service no longer resolves.
+  Outbound writes to remote authorities and AppView ingestion remain unavailable.
 
 ## 4. What this removes
 

@@ -492,7 +492,7 @@ describe('spaces', () => {
     })
 
     it('answers 501 for a Spaces method it does not implement', async () => {
-      const res = await call('com.atproto.space.getSpaceCredential', {
+      const res = await call('com.atproto.space.listSpaces', {
         headers: sc.getHeaders(alice),
         params: { space: spaceOf(alice) },
       })
@@ -712,6 +712,70 @@ describe('spaces', () => {
         },
       })
       expect(res.status).toBe(501)
+    })
+
+    it('supports PARA civic tree backup and recovery with a create-only grant', async () => {
+      const skey = 'civic-tree'
+      const scope = `atproto space:${PERSONAL}?authority=${bob}&skey=${skey}&collection=${RECORD}&action=read_self&action=create&manage=create`
+      await asOAuth(bob, scope, async (headers) => {
+        const appAccess = {
+          $type: 'com.atproto.simplespace.defs#allowList',
+          allowed: ['https://para.example/client.json'],
+        }
+        const space = `at://${bob}/space/${PERSONAL}/${skey}`
+        const created = await call('com.atproto.simplespace.createSpace', {
+          headers,
+          body: {
+            spaceType: PERSONAL,
+            skey,
+            readPolicy: memberList,
+            writePolicy: memberList,
+            appAccess,
+          },
+        })
+        expect(created.body).toEqual({ uri: space })
+        const config = await call('com.atproto.simplespace.getSpace', {
+          headers,
+          params: { space },
+        })
+        expect(config.body.appAccess).toEqual(appAccess)
+        const roster = await call('com.atproto.simplespace.listMembers', {
+          headers,
+          params: { space },
+        })
+        expect(roster.body).toEqual({ members: [] })
+        const key = { space, repo: bob, collection: RECORD, rkey: 'ideas' }
+        const record = collection('Ideas')
+        const write = () =>
+          call('com.atproto.space.createRecord', {
+            headers,
+            body: { ...key, record, validate: true },
+          })
+        const saved = await write()
+        expect(saved.body.uri).toBe(`${space}/${bob}/${RECORD}/ideas`)
+        expect((await write()).body.error).toBe('RecordAlreadyExists')
+        const list = await call('com.atproto.space.listRecords', {
+          headers,
+          params: { space, repo: bob, collection: RECORD, excludeValues: true },
+        })
+        expect(list.body.records).toEqual([
+          { collection: RECORD, rkey: 'ideas', cid: saved.body.cid },
+        ])
+        const read = await call('com.atproto.space.getRecord', {
+          headers,
+          params: key,
+        })
+        expect(read.body).toEqual({
+          uri: saved.body.uri,
+          cid: saved.body.cid,
+          value: record,
+        })
+        const remove = await call('com.atproto.space.deleteRecord', {
+          headers,
+          body: key,
+        })
+        expect(remove.status).toBe(403)
+      })
     })
 
     it('validates a collection record in the personal space', async () => {

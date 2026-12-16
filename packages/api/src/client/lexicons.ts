@@ -24004,6 +24004,8 @@ export const schemaDict: Record<string, LexiconDoc> = {
           },
           quorumMet: {
             type: 'boolean',
+            description:
+              'True once the ballots missing from `quorumTarget` could no longer change `outcome`, so a lopsided policy meets it before `voteCount` reaches `quorumTarget`. Each missing ballot is read as the mildest ballot against the leading side, so a ballot never completes a quorum for the side it opposes.',
           },
           official: {
             type: 'boolean',
@@ -26107,6 +26109,97 @@ export const schemaDict: Record<string, LexiconDoc> = {
       },
     },
   },
+  ComParaCommunityActivityAcknowledgement: {
+    lexicon: 1,
+    id: 'com.para.community.activityAcknowledgement',
+    defs: {
+      main: {
+        type: 'record',
+        description:
+          "A second party's answer to a claim an organizer made about them: the recipient of a donation confirming or disputing a com.para.community.activityLedgerEntry, or a listed contributor confirming or disputing their part in an activity. Written into the acknowledger's own repo. It only counts when its author is the DID the claim names (the entry's recipientDid, or a contributor's did). Append-only: the first indexed version is the one served; to change an answer, publish a new acknowledgement and the latest by occurredAt wins.",
+        key: 'tid',
+        record: {
+          type: 'object',
+          required: [
+            'subject',
+            'activityUri',
+            'communityUri',
+            'role',
+            'response',
+            'createdAt',
+          ],
+          properties: {
+            subject: {
+              type: 'ref',
+              ref: 'lex:com.atproto.repo.strongRef',
+              description:
+                "The exact version being answered: a com.para.community.activityLedgerEntry, or a socialActivity or economicActivity. If the record's cid has since changed, the acknowledgement is shown as answering an earlier version.",
+            },
+            activityUri: {
+              type: 'string',
+              format: 'at-uri',
+              description:
+                'The activity this belongs to. Equal to subject.uri when the subject is the activity itself.',
+            },
+            communityUri: {
+              type: 'string',
+              format: 'at-uri',
+            },
+            role: {
+              type: 'string',
+              maxLength: 32,
+              description:
+                "In what capacity the author answers. recipient: received (or did not receive) the funds of a donation entry. contributor: is listed in the activity's contributors.",
+              knownValues: ['recipient', 'contributor'],
+            },
+            response: {
+              type: 'string',
+              maxLength: 32,
+              description:
+                'accepted: the claim is true as stated. rejected: it is not. partial: true in part, e.g. a different amount arrived; say what differs in note or amountReceivedMinor.',
+              knownValues: ['accepted', 'rejected', 'partial'],
+            },
+            amountReceivedMinor: {
+              type: 'integer',
+              minimum: 0,
+              description:
+                "Recipients only: what actually arrived, in the currency's minor unit. Compared against the entry's amountMinor.",
+            },
+            currency: {
+              type: 'string',
+              minLength: 3,
+              maxLength: 3,
+            },
+            note: {
+              type: 'string',
+              maxLength: 2000,
+              description: 'Required when response is rejected or partial.',
+            },
+            evidenceUris: {
+              type: 'array',
+              maxLength: 5,
+              items: {
+                type: 'string',
+                format: 'uri',
+                maxLength: 1000,
+              },
+              description: 'A bank receipt, a signed acta, a public statement.',
+            },
+            occurredAt: {
+              type: 'string',
+              format: 'datetime',
+              description:
+                'When the funds arrived or the work was done, not when this was written.',
+            },
+            createdAt: {
+              type: 'string',
+              format: 'datetime',
+            },
+          },
+        },
+      },
+    },
+  },
   ComParaCommunityActivityLedgerEntry: {
     lexicon: 1,
     id: 'com.para.community.activityLedgerEntry',
@@ -26193,6 +26286,12 @@ export const schemaDict: Record<string, LexiconDoc> = {
               description:
                 'For donation entries: the allocation recipient that received the funds.',
             },
+            recipientDid: {
+              type: 'string',
+              format: 'did',
+              description:
+                'For donation entries: the account that received the funds, when it has one. Only this DID can confirm receipt with a com.para.community.activityAcknowledgement.',
+            },
             receiptUrl: {
               type: 'string',
               format: 'uri',
@@ -26209,6 +26308,118 @@ export const schemaDict: Record<string, LexiconDoc> = {
               type: 'string',
               maxLength: 120,
               description: 'For sale income: which item was sold.',
+            },
+          },
+        },
+      },
+    },
+  },
+  ComParaCommunityActivityMeasurement: {
+    lexicon: 1,
+    id: 'com.para.community.activityMeasurement',
+    defs: {
+      main: {
+        type: 'record',
+        description:
+          "One dated count taken on a community activity: signatures collected so far, people at a march, tickets sold. Each record is a single observation with how it was counted; a series of them is the activity's history. Written into the measurer's own repo. Measurements by the community's current organizers are the official series; ones by its other active members are served separately as independent counts, and anyone else's are not served. Append-only: the first indexed version is the one served, and a later edit only marks it as edited.",
+        key: 'tid',
+        record: {
+          type: 'object',
+          required: [
+            'activityUri',
+            'communityUri',
+            'metric',
+            'value',
+            'measuredAt',
+            'createdAt',
+          ],
+          properties: {
+            activityUri: {
+              type: 'string',
+              format: 'at-uri',
+              description:
+                'The com.para.community.socialActivity or economicActivity measured.',
+            },
+            communityUri: {
+              type: 'string',
+              format: 'at-uri',
+            },
+            metric: {
+              type: 'string',
+              maxLength: 64,
+              description:
+                'What was counted. Money is not measured here: income, expenses and donations are com.para.community.activityLedgerEntry records.',
+              knownValues: [
+                'signatures_collected',
+                'signatures_validated',
+                'attendance',
+                'participants',
+                'volunteers',
+                'tickets_sold',
+                'items_sold',
+                'donors',
+              ],
+            },
+            value: {
+              type: 'integer',
+              minimum: 0,
+              description:
+                'The count. For cumulative metrics this is the running total at measuredAt, not the increase since the last measurement.',
+            },
+            valueLow: {
+              type: 'integer',
+              minimum: 0,
+              description:
+                'Lower bound when the count is an estimate, e.g. crowd size.',
+            },
+            valueHigh: {
+              type: 'integer',
+              minimum: 0,
+              description: 'Upper bound when the count is an estimate.',
+            },
+            cumulative: {
+              type: 'boolean',
+              description:
+                'True when value is a running total (signatures so far); false or absent for a point-in-time count (people present at 17:00).',
+            },
+            method: {
+              type: 'string',
+              maxLength: 32,
+              description: 'How it was counted.',
+              knownValues: [
+                'headcount',
+                'sign_in_sheet',
+                'ticket_scan',
+                'sheet_tally',
+                'official_certification',
+                'photo_estimate',
+                'self_reported',
+              ],
+            },
+            methodNote: {
+              type: 'string',
+              maxLength: 1000,
+              description: 'Detail on the method, e.g. who counted and where.',
+            },
+            evidenceUris: {
+              type: 'array',
+              maxLength: 5,
+              items: {
+                type: 'string',
+                format: 'uri',
+                maxLength: 1000,
+              },
+              description:
+                "A photo, a scanned tally sheet, an authority's certification.",
+            },
+            measuredAt: {
+              type: 'string',
+              format: 'datetime',
+              description: 'When the count was taken, not when it was written.',
+            },
+            createdAt: {
+              type: 'string',
+              format: 'datetime',
             },
           },
         },
@@ -28748,6 +28959,55 @@ export const schemaDict: Record<string, LexiconDoc> = {
           },
         },
       },
+      activityContributor: {
+        type: 'object',
+        description:
+          "Someone credited with work on a community activity. Give `did` for a person or organization on the network, `name` for one who is not; at least one of the two. Being listed is the organizer's claim only: it counts as confirmed once that DID publishes a com.para.community.activityAcknowledgement accepting the activity.",
+        required: ['role'],
+        properties: {
+          did: {
+            type: 'string',
+            format: 'did',
+          },
+          name: {
+            type: 'string',
+            maxLength: 640,
+            maxGraphemes: 64,
+            description:
+              "Public name of a contributor without an account. Never a private person's name without their consent.",
+          },
+          role: {
+            type: 'string',
+            maxLength: 64,
+            knownValues: [
+              'organizer',
+              'facilitator',
+              'speaker',
+              'volunteer',
+              'logistics',
+              'safety',
+              'treasurer',
+              'signature_collector',
+              'notary',
+              'sponsor',
+              'partner_organization',
+            ],
+          },
+          roleDescription: {
+            type: 'string',
+            maxLength: 1000,
+            maxGraphemes: 300,
+            description: "What this contributor did, in the organizer's words.",
+          },
+          weight: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 1000000,
+            description:
+              'Relative share of the work. Only meaningful compared with the other contributors of the same activity; weights need not add up to any total. Omit when contributions are not being weighed.',
+          },
+        },
+      },
       obsidianFileView: {
         type: 'object',
         required: ['path', 'content'],
@@ -28963,6 +29223,16 @@ export const schemaDict: Record<string, LexiconDoc> = {
                 format: 'uri',
               },
               maxLength: 20,
+            },
+            contributors: {
+              type: 'array',
+              description:
+                'Who did the work, beyond the organizer in createdBy.',
+              maxLength: 200,
+              items: {
+                type: 'ref',
+                ref: 'lex:com.para.community.defs#activityContributor',
+              },
             },
             createdBy: {
               type: 'string',
@@ -29337,7 +29607,7 @@ export const schemaDict: Record<string, LexiconDoc> = {
       main: {
         type: 'query',
         description:
-          "Gets one community activity and, for economic activities, its ledger entries recorded by the community's current organizers.",
+          "Gets one community activity with its ledger (economic activities only), its measurements, and the acknowledgements that answer it. Ledger entries and official measurements count only when recorded by the community's current organizers; acknowledgements only when written by the account the claim names.",
         parameters: {
           type: 'params',
           required: ['uri'],
@@ -29352,7 +29622,12 @@ export const schemaDict: Record<string, LexiconDoc> = {
           encoding: 'application/json',
           schema: {
             type: 'object',
-            required: ['activity', 'ledger'],
+            required: [
+              'activity',
+              'ledger',
+              'measurements',
+              'acknowledgements',
+            ],
             properties: {
               activity: {
                 type: 'ref',
@@ -29363,6 +29638,22 @@ export const schemaDict: Record<string, LexiconDoc> = {
                 items: {
                   type: 'ref',
                   ref: 'lex:com.para.community.getActivity#ledgerEntryView',
+                },
+              },
+              measurements: {
+                type: 'array',
+                description: 'Oldest first by measuredAt.',
+                items: {
+                  type: 'ref',
+                  ref: 'lex:com.para.community.getActivity#measurementView',
+                },
+              },
+              acknowledgements: {
+                type: 'array',
+                description: 'The latest answer per author, subject and role.',
+                items: {
+                  type: 'ref',
+                  ref: 'lex:com.para.community.getActivity#acknowledgementView',
                 },
               },
             },
@@ -29395,6 +29686,112 @@ export const schemaDict: Record<string, LexiconDoc> = {
           record: {
             type: 'unknown',
             description: 'The com.para.community.activityLedgerEntry record.',
+          },
+          indexedAt: {
+            type: 'string',
+            format: 'datetime',
+          },
+        },
+      },
+      measurementView: {
+        type: 'object',
+        required: [
+          'uri',
+          'cid',
+          'author',
+          'official',
+          'edited',
+          'record',
+          'indexedAt',
+        ],
+        properties: {
+          uri: {
+            type: 'string',
+            format: 'at-uri',
+          },
+          cid: {
+            type: 'string',
+            format: 'cid',
+          },
+          author: {
+            type: 'string',
+            format: 'did',
+          },
+          official: {
+            type: 'boolean',
+            description:
+              "Written by one of the community's current organizers. Any other measurement is an independent count.",
+          },
+          edited: {
+            type: 'boolean',
+            description:
+              'The record was changed after it was first indexed. `record` is always the first version.',
+          },
+          record: {
+            type: 'unknown',
+            description:
+              'The first indexed version of the com.para.community.activityMeasurement record.',
+          },
+          indexedAt: {
+            type: 'string',
+            format: 'datetime',
+          },
+        },
+      },
+      acknowledgementView: {
+        type: 'object',
+        required: [
+          'uri',
+          'cid',
+          'author',
+          'role',
+          'response',
+          'subjectUri',
+          'current',
+          'edited',
+          'record',
+          'indexedAt',
+        ],
+        properties: {
+          uri: {
+            type: 'string',
+            format: 'at-uri',
+          },
+          cid: {
+            type: 'string',
+            format: 'cid',
+          },
+          author: {
+            type: 'string',
+            format: 'did',
+          },
+          role: {
+            type: 'string',
+            knownValues: ['recipient', 'contributor'],
+          },
+          response: {
+            type: 'string',
+            knownValues: ['accepted', 'rejected', 'partial'],
+          },
+          subjectUri: {
+            type: 'string',
+            format: 'at-uri',
+            description: 'The ledger entry or activity answered.',
+          },
+          current: {
+            type: 'boolean',
+            description:
+              'The acknowledgement pins the version of its subject served now. False means the subject changed after it was answered.',
+          },
+          edited: {
+            type: 'boolean',
+            description:
+              'The record was changed after it was first indexed. `record` is always the first version.',
+          },
+          record: {
+            type: 'unknown',
+            description:
+              'The first indexed version of the com.para.community.activityAcknowledgement record.',
           },
           indexedAt: {
             type: 'string',
@@ -32084,6 +32481,16 @@ export const schemaDict: Record<string, LexiconDoc> = {
               },
               maxLength: 20,
             },
+            contributors: {
+              type: 'array',
+              description:
+                'Who did the work, beyond the organizer in createdBy.',
+              maxLength: 200,
+              items: {
+                type: 'ref',
+                ref: 'lex:com.para.community.defs#activityContributor',
+              },
+            },
             createdBy: {
               type: 'string',
               format: 'did',
@@ -32172,6 +32579,8 @@ export const schemaDict: Record<string, LexiconDoc> = {
           signaturesCollected: {
             type: 'integer',
             minimum: 0,
+            description:
+              "The organizer's latest running total. The dated history, with method and evidence, lives in com.para.community.activityMeasurement records.",
           },
           deadline: {
             type: 'string',
@@ -32469,6 +32878,16 @@ export const schemaDict: Record<string, LexiconDoc> = {
             pollUri: {
               type: 'string',
               format: 'at-uri',
+              description: 'The latest poll in this discussion.',
+            },
+            previousPollUris: {
+              type: 'array',
+              description:
+                'Earlier voting rounds in publication order, oldest first.',
+              items: {
+                type: 'string',
+                format: 'at-uri',
+              },
             },
             pinned: {
               type: 'boolean',
@@ -44756,7 +45175,10 @@ export const ids = {
   ComParaCollectionGetCollection: 'com.para.collection.getCollection',
   ComParaCollectionListCollections: 'com.para.collection.listCollections',
   ComParaCollectionUpdateCollection: 'com.para.collection.updateCollection',
+  ComParaCommunityActivityAcknowledgement:
+    'com.para.community.activityAcknowledgement',
   ComParaCommunityActivityLedgerEntry: 'com.para.community.activityLedgerEntry',
+  ComParaCommunityActivityMeasurement: 'com.para.community.activityMeasurement',
   ComParaCommunityBriefingPack: 'com.para.community.briefingPack',
   ComParaCommunityCivicTree: 'com.para.community.civicTree',
   ComParaCommunityCivicTreeAcceptSuggestion:

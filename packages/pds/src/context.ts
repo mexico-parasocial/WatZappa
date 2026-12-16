@@ -63,6 +63,7 @@ import {
   type SpaceDeletionNotifications,
   createSpaceDeletionNotifications,
 } from './space-deletion-notifications.js'
+import { SpaceWriteNotifications } from './space-write-notifications.js'
 
 export type AppContextOptions = {
   actorStore: ActorStore
@@ -92,6 +93,7 @@ export type AppContextOptions = {
 }
 
 export class AppContext implements AsyncDisposable {
+  public readonly spaceWriteNotifications: SpaceWriteNotifications
   public readonly spaceDeletionNotifications: SpaceDeletionNotifications
   public actorStore: ActorStore
   public blobstore: BlobStoreCreator
@@ -143,6 +145,7 @@ export class AppContext implements AsyncDisposable {
     this.oauthProvider = opts.oauthProvider
     this.plcRotationKey = opts.plcRotationKey
     this.cfg = opts.cfg
+    this.spaceWriteNotifications = new SpaceWriteNotifications(this)
     this.spaceDeletionNotifications = createSpaceDeletionNotifications(this)
   }
 
@@ -702,7 +705,10 @@ export class AppContext implements AsyncDisposable {
     // widely available.
     try {
       try {
-        await this.spaceDeletionNotifications.destroy()
+        await Promise.all([
+          this.spaceWriteNotifications.destroy(),
+          this.spaceDeletionNotifications.destroy(),
+        ])
       } finally {
         await this.backgroundQueue.destroy()
       }

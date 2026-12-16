@@ -165,11 +165,14 @@ monitoring_textfile_dir: '{{ para_deploy_dir }}/monitoring/textfile'
 
 # Where alerts go. Set at least one receiver; with none, Alertmanager runs but
 # delivers nothing and the role warns. Secrets come from vault.yml.
-alertmanager_email_to: ''
-alertmanager_email_from: 'alerts@{{ para_domain }}'
-alertmanager_smtp_smarthost: '' # host:port, STARTTLS
-alertmanager_smtp_username: ''
+# The repository is public: addresses and SMTP account live in vault.yml.
+alertmanager_email_to: "{{ vault_alertmanager_email_to | default('') }}"
+alertmanager_email_from: "{{ vault_alertmanager_email_from | default('alerts@' ~ para_domain) }}"
+alertmanager_smtp_smarthost: "{{ vault_alertmanager_smtp_smarthost | default('') }}" # host:port, STARTTLS
+alertmanager_smtp_username: "{{ vault_alertmanager_smtp_username | default('') }}"
 alertmanager_smtp_password: "{{ vault_alertmanager_smtp_password | default('') }}"
 alertmanager_telegram_bot_token: "{{ vault_alertmanager_telegram_bot_token | default('') }}"
 alertmanager_telegram_chat_id: 0
 alertmanager_slack_webhook_url: "{{ vault_alertmanager_slack_webhook_url | default('') }}"
+# -e alertmanager_send_test_alert=true sends one alert through the receivers.
+alertmanager_send_test_alert: false

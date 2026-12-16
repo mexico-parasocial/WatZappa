@@ -151,6 +151,37 @@
   # alerts.yml arrives with the repository sync, which this role cannot see
   # change; a reload is cheap and idempotent.
 
+- name: Wait for Alertmanager to answer
+  ansible.builtin.uri:
+    url: 'http://127.0.0.1:9093/-/ready'
+    status_code: 200
+  register: monitoring_am_ready
+  retries: 12
+  delay: 5
+  until: monitoring_am_ready is succeeded
+
+- name: Send a test alert to the configured receivers
+  ansible.builtin.uri:
+    url: 'http://127.0.0.1:9093/api/v2/alerts'
+    method: POST
+    body_format: json
+    body:
+      - labels:
+          alertname: ParaAlertDeliveryTest
+          severity: warning
+          instance: '{{ inventory_hostname }}'
+        annotations:
+          summary: Alert delivery test
+          description: >-
+            Sent by the monitoring role because alertmanager_send_test_alert
+            is true. Receiving it proves delivery. Alertmanager resolves it
+            after its 5-minute resolve_timeout, which sends a resolved notice.
+    status_code: 200
+  changed_when: true
+  when: alertmanager_send_test_alert | bool
+  # Run once with -e alertmanager_send_test_alert=true after setting a
+  # receiver, and check the inbox; a configured receiver is not proof.
+
 - name: Warn when no alert receiver is configured
   ansible.builtin.debug:
     msg: >-

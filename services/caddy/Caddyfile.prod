@@ -211,6 +211,12 @@ chat.{$PARA_DOMAIN} {
 {$PARA_DOMAIN} {
 	encode gzip
 
+	# Public native OAuth registration. Keep in sync with PARA/assets/spaces/native-metadata.json.
+	handle /oauth/private-spaces.json {
+		header Content-Type application/json
+		respond `{"client_id":"https://para.social/oauth/private-spaces.json","client_name":"PARA Private Spaces","application_type":"native","redirect_uris":["social.para:/space-auth"],"scope":"atproto space:com.para.space.personal?authority=self&skey=civic-tree&collection=com.para.collection.record&action=read_self&action=create&manage=create","grant_types":["authorization_code","refresh_token"],"response_types":["code"],"token_endpoint_auth_method":"none","dpop_bound_access_tokens":true}` 200
+	}
+
 	# Serve .well-known/atproto-did for handle resolution
 	handle /.well-known/* {
 		reverse_proxy pds:2583

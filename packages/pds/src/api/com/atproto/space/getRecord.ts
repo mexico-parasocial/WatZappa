@@ -5,25 +5,23 @@ import type { AppContext } from '../../../../context.js'
 import { com } from '../../../../lexicons/index.js'
 import { spaceRecordUri } from '../../../../repo/index.js'
 import { assertRepoAvailability } from '../sync/util.js'
-import {
-  assertSpaceSelfRead,
-  getSpaceMacSecret,
-  recordMacHeaders,
-} from './util.js'
+import { authorizationOrSpaceCredential } from './read-auth.js'
+import { assertSpaceRead, getSpaceMacSecret, recordMacHeaders } from './util.js'
 
 export default function (server: Server, ctx: AppContext) {
   server.add(com.atproto.space.getRecord, {
-    auth: ctx.authVerifier.spaceAuthorization({
-      authorize: () => {
-        // Performed in the handler as it requires the `space` param
-      },
-    }),
+    auth: authorizationOrSpaceCredential(ctx),
     handler: async ({ params, auth, req, res }) => {
       const { space, repo, collection, rkey } = params
 
-      assertSpaceSelfRead(auth, space, repo)
-      const account = await assertRepoAvailability(ctx, repo, true)
+      assertSpaceRead(auth, space, repo)
+      const account = await assertRepoAvailability(
+        ctx,
+        repo,
+        auth.credentials.type === 'oauth',
+      )
       const secret = await getSpaceMacSecret(ctx, {
+        auth,
         req,
         res,
         repo: account.did,

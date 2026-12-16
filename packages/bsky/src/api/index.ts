@@ -156,6 +156,7 @@ import listParaParentCommunities from './com/para/community/listParentCommunitie
 import listParaCommunityPosts from './com/para/community/listPosts.js'
 import listParaCommunitySharedContent from './com/para/community/listSharedContent.js'
 import listParaVotes from './com/para/community/listVotes.js'
+import spaceSync from './com/para/community/space-sync.js'
 import getParaDiscourseSnapshot from './com/para/discourse/getSnapshot.js'
 import getParaDiscourseTopics from './com/para/discourse/getTopics.js'
 import getParaDiscourseTopology from './com/para/discourse/getTopology.js'
@@ -306,6 +307,7 @@ export default function (server: Server, ctx: AppContext) {
   listParaCabildeoPositions(server, ctx)
   listParaDelegationCandidates(server, ctx)
   getParaCommunityAuthorization(server, ctx)
+  spaceSync(server, ctx)
   getParaCommunityBoard(server, ctx)
   getParaCommunityGovernance(server, ctx)
   getParaAuditTrail(server, ctx)

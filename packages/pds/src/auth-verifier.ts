@@ -17,10 +17,7 @@ import type {
   OAuthVerifier,
   VerifyTokenPayloadOptions,
 } from '@atproto/oauth-provider/verifier'
-import {
-  type ScopePermissions,
-  ScopePermissionsTransition,
-} from '@atproto/oauth-scopes'
+import type { ScopePermissions } from '@atproto/oauth-scopes'
 import {
   AuthRequiredError,
   type Awaitable,
@@ -47,6 +44,7 @@ import type {
 } from './auth-output.js'
 import { ACCESS_STANDARD, AuthScope, isAuthScope } from './auth-scope.js'
 import { softDeleted } from './db/index.js'
+import { permissionsForSubject } from './oauth-space-permissions.js'
 import { appendVary } from './util/http.js'
 import { canonicalIp } from './util/ip.js'
 import type { WithRequired } from './util/types.js'
@@ -424,6 +422,17 @@ export class AuthVerifier {
     }
   }
 
+  /** The notifyWrite handler binds the audience to the authority in the validated body. */
+  public spaceNotificationAuth: MethodAuthVerifier<{
+    credentials: { type: 'service_auth'; iss: string; aud: string }
+  }> = async (ctx) => {
+    setAuthHeaders(ctx.res)
+    const { iss, aud } = await this.verifyServiceJwt(ctx.req, {
+      audience: null,
+    })
+    return { credentials: { type: 'service_auth', iss, aud } }
+  }
+
   public userServiceAuth: MethodAuthVerifier<UserServiceAuthOutput> = async (
     ctx,
   ) => {
@@ -522,7 +531,7 @@ export class AuthVerifier {
 
       await this.verifyStatus(did, verifyStatusOptions)
 
-      const permissions = new ScopePermissionsTransition(scope?.split(' '))
+      const permissions = permissionsForSubject(scope, did)
 
       // Should never happen
       if (!permissions.scopes.has('atproto')) {
@@ -647,7 +656,7 @@ export class AuthVerifier {
 
   protected async verifyServiceJwt(
     req: IncomingMessage,
-    opts?: { iss?: string[] },
+    opts?: { iss?: string[]; audience?: null },
   ) {
     const jwtStr = bearerTokenFromReq(req)
     if (!jwtStr) {
@@ -682,6 +691,7 @@ export class AuthVerifier {
       },
     )
     if (
+      opts?.audience !== null &&
       payload.aud !== this.dids.pds &&
       (!this.dids.entryway || payload.aud !== this.dids.entryway)
     ) {

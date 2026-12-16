@@ -5,6 +5,7 @@ import { WriteOpAction } from '@atproto/repo'
 import { RepoCommit } from '@atproto/space'
 import {
   type AtUriString,
+  type DidString,
   SpaceRef,
   type SpaceRefString,
 } from '@atproto/syntax'
@@ -267,20 +268,32 @@ export class SpaceTransactor extends SpaceReader {
 
   // Re-registering an existing service replaces its endpoint and extends its expiry.
   async recordCredentialRecipient(registration: {
+    registeredBy: DidString
     space: string
     serviceDid: string
     serviceEndpoint: string
     expiresAt: string
   }): Promise<void> {
-    const { space, serviceDid, serviceEndpoint, expiresAt } = registration
+    const { serviceEndpoint, expiresAt, registeredBy } = registration
     await this.db.db
       .insertInto('space_credential_recipient')
-      .values({ space, serviceDid, serviceEndpoint, expiresAt })
+      .values(registration)
       .onConflict((oc) =>
         oc
           .columns(['space', 'serviceDid'])
-          .doUpdateSet({ serviceEndpoint, expiresAt }),
+          .doUpdateSet({ serviceEndpoint, expiresAt, registeredBy }),
       )
+      .execute()
+  }
+
+  async revokeMemberSubscriptions(
+    space: string,
+    member: string,
+  ): Promise<void> {
+    await this.db.db
+      .deleteFrom('space_credential_recipient')
+      .where('space', '=', space)
+      .where('registeredBy', '=', member)
       .execute()
   }
 

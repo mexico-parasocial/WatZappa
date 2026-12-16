@@ -834,6 +834,206 @@ async function seedCommunityTree(ctx, tree, board, members) {
 }
 
 // ---------------------------------------------------------------------------
+// Official Ágora threads
+
+const AGORA_KEY_DATE = '2026-01-01T00:00:00.000Z'
+const DAY = 24 * 60 * 60 * 1000
+const WIKI_PAGE = 'com.para.community.wikiPage'
+const CABILDEO = 'com.para.civic.cabildeo'
+const CONCLUSION = 'com.para.civic.conclusion'
+
+async function getOrCreateAgoraBoard(ctx, owner, spec, sync) {
+  const lookup = () =>
+    appview(ctx, owner, 'com.para.community.getBoard', {
+      params: { communityId: spec.slug },
+    })
+      .then(({ board }) => board)
+      .catch((err) => {
+        if (err.code !== 'NotFound') throw err
+      })
+  const existing = await lookup()
+  if (existing) {
+    if (
+      existing.creatorDid !== owner.did ||
+      existing.quadrant !== spec.quadrant
+    )
+      throw new Error(
+        `Ágora demo community slug is already in use: ${spec.slug}`,
+      )
+    return existing
+  }
+
+  await xrpc(ctx, {
+    nsid: 'com.para.community.create',
+    method: 'POST',
+    token: owner.token,
+    body: {
+      slug: spec.slug,
+      name: spec.name,
+      quadrant: spec.quadrant,
+      region: spec.region,
+      description:
+        'Comunidad de prueba para las conversaciones y votaciones del Ágora.',
+    },
+  })
+  await sync()
+  return waitForAgoraIndex(lookup, spec.slug)
+}
+
+async function waitForAgoraIndex(read, label) {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const result = await read()
+    if (result) return result
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+  }
+  throw new Error(`Ágora fixture was not indexed: ${label}`)
+}
+
+function createAgoraRecord(ctx, author, collection, key, record) {
+  const rkey = deterministicTid(AGORA_KEY_DATE, `agora:${key}`)
+  return xrpc(ctx, {
+    nsid: 'com.atproto.repo.putRecord',
+    method: 'POST',
+    token: author.token,
+    body: {
+      repo: author.did,
+      collection,
+      rkey,
+      swapRecord: null,
+      record: { $type: collection, ...record },
+    },
+  }).catch((err) => {
+    // Keep existing fixture records, including edits and polls created in the UI.
+    if (err.code !== 'InvalidSwap') throw err
+    return xrpc(ctx, {
+      nsid: 'com.atproto.repo.getRecord',
+      params: { repo: author.did, collection, rkey },
+    })
+  })
+}
+
+async function seedAgora(ctx, boards, sync) {
+  const owner = await login(ctx, 'alice.test')
+  const participants = await Promise.all(
+    ['bob.test', 'carla.test'].map((handle) => login(ctx, handle)),
+  )
+  const now = Date.now()
+  const date = (days) => new Date(now + days * DAY).toISOString()
+  const outcomes = []
+
+  for (const spec of boards) {
+    const board = await getOrCreateAgoraBoard(ctx, owner, spec, sync)
+    const members = await listMembers(ctx, owner, board)
+    for (const participant of participants) {
+      if (members.some((member) => member.did === participant.did)) continue
+      await xrpc(ctx, {
+        nsid: 'com.para.community.act',
+        method: 'POST',
+        token: participant.token,
+        body: { community: board.uri.split('/')[2], action: 'member.join' },
+      }).catch((err) => {
+        if (err.code !== 'InvalidSubject') throw err
+      })
+    }
+    for (const [sortOrder, thread] of spec.threads.entries()) {
+      const id = `${spec.slug}:${thread.slug}`
+      const root = await createAgoraRecord(ctx, owner, 'com.para.post', id, {
+        text: thread.body,
+        langs: ['es'],
+        createdAt: date(-8),
+      })
+      const rootRef = { uri: root.uri, cid: root.cid }
+      let parent = rootRef
+      for (const [index, text] of thread.replies.entries()) {
+        const reply = await createAgoraRecord(
+          ctx,
+          participants[index % participants.length],
+          'com.para.post',
+          `${id}:reply:${index}`,
+          {
+            text,
+            langs: ['es'],
+            createdAt: date(-7 + index),
+            reply: { root: rootRef, parent },
+          },
+        )
+        parent = { uri: reply.uri, cid: reply.cid }
+      }
+
+      const poll = thread.poll
+        ? await createAgoraRecord(ctx, owner, CABILDEO, id, {
+            title: thread.poll.question,
+            description: thread.body,
+            community: board.uri,
+            kind: 'activity',
+            options: thread.poll.options.map((label) => ({ label })),
+            phase: 'voting',
+            phaseDeadline: thread.poll.closed
+              ? new Date(Date.now() + 10_000).toISOString()
+              : date(14),
+            minimumViewTier: 'public',
+            minimumParticipationTier: 'signed_in',
+            voteVisibility: 'public',
+            createdAt: date(-4),
+          })
+        : undefined
+
+      await createAgoraRecord(ctx, owner, WIKI_PAGE, id, {
+        communityUri: board.uri,
+        kind: 'megathread',
+        slug: thread.slug,
+        title: thread.title,
+        body: thread.body,
+        pinned: true,
+        threadUri: root.uri,
+        ...(poll ? { pollUri: poll.uri } : {}),
+        sortOrder,
+        createdBy: owner.did,
+        createdAt: date(-8),
+        updatedAt: date(-8),
+      })
+      if (thread.poll?.outcome) outcomes.push({ id, board, thread, poll })
+    }
+  }
+
+  await sync()
+  for (const { id, board, thread, poll } of outcomes) {
+    // The server only serves conclusions committed after the poll is finalized.
+    await waitForAgoraIndex(async () => {
+      const result = await appview(ctx, owner, 'com.para.civic.getConclusion', {
+        params: { cabildeo: poll.uri },
+      })
+      return result.communityUri === board.uri
+    }, id)
+    await createAgoraRecord(ctx, owner, CONCLUSION, id, {
+      communityUri: board.uri,
+      cabildeo: poll.uri,
+      officialThreadSlug: thread.slug,
+      text: thread.poll.outcome,
+      reviewDate: date(7).slice(0, 10),
+      createdAt: new Date().toISOString(),
+    })
+  }
+  await sync()
+  for (const { id, thread, poll } of outcomes) {
+    await waitForAgoraIndex(async () => {
+      const { conclusion } = await appview(
+        ctx,
+        owner,
+        'com.para.civic.getConclusion',
+        {
+          params: { cabildeo: poll.uri },
+        },
+      )
+      return conclusion?.officialThreadSlug === thread.slug
+    }, id)
+  }
+  console.log(
+    `  Ágora: ${boards.reduce((count, board) => count + board.threads.length, 0)} official threads`,
+  )
+}
+
+// ---------------------------------------------------------------------------
 // Entry points
 
 function log(ctx, message) {
@@ -855,6 +1055,8 @@ export async function seedDemoContent({
   introspectUrl,
   appviewDid,
   includeMemes = true,
+  includeAgora = false,
+  agoraOnly = false,
   ensureCommunities = false,
   ensureSession,
   sync = async () => {},
@@ -864,26 +1066,30 @@ export async function seedDemoContent({
   dryRun = false,
   verbose = false,
 } = {}) {
-  const content = JSON.parse(await readFile(contentPath, 'utf8'))
-  content.posts ||= []
-  content.highlights ||= []
-  validateContent(content)
-  const communityNames = [
-    ...new Set([
-      ...(includeMemes
-        ? content.memes.map((m) => m.community).filter(Boolean)
-        : []),
-      ...content.communityTrees.map((t) => t.community),
-    ]),
-  ]
-
-  console.log('Demo content:')
-  console.log(
-    `  planned: ${includeMemes ? content.memes.length : 0} memes, ${includeMemes ? content.memeComments.length : 0} comments, ` +
-      `${includeMemes ? content.memeReactions.reduce((n, r) => n + r.up.length + r.down.length, 0) : 0} reactions, ` +
-      `${content.personalTree.collections.length} collections for ${content.personalTree.owner}, ` +
-      `${content.communityTrees.length} community trees, ${content.posts.length} source posts, ${content.highlights.length} highlights`,
-  )
+  const agora =
+    includeAgora || agoraOnly
+      ? JSON.parse(await readFile(path.join(HERE, 'agora.json'), 'utf8'))
+      : undefined
+  if (agora) {
+    console.log(
+      `  Ágora planned: ${agora.reduce((count, board) => count + board.threads.length, 0)} official threads`,
+    )
+  }
+  const content = agoraOnly
+    ? undefined
+    : JSON.parse(await readFile(contentPath, 'utf8'))
+  if (content) {
+    content.posts ||= []
+    content.highlights ||= []
+    validateContent(content)
+    console.log('Demo content:')
+    console.log(
+      `  planned: ${includeMemes ? content.memes.length : 0} memes, ${includeMemes ? content.memeComments.length : 0} comments, ` +
+        `${includeMemes ? content.memeReactions.reduce((n, r) => n + r.up.length + r.down.length, 0) : 0} reactions, ` +
+        `${content.personalTree.collections.length} collections for ${content.personalTree.owner}, ` +
+        `${content.communityTrees.length} community trees, ${content.posts.length} source posts, ${content.highlights.length} highlights`,
+    )
+  }
   if (dryRun) {
     console.log('  dry-run: nothing written')
     return
@@ -902,6 +1108,17 @@ export async function seedDemoContent({
     verbose,
     ensureSession,
   })
+  if (agora) await seedAgora(ctx, agora, sync)
+  if (!content) return
+  const communityNames = [
+    ...new Set([
+      ...(includeMemes
+        ? content.memes.map((m) => m.community).filter(Boolean)
+        : []),
+      ...content.communityTrees.map((t) => t.community),
+    ]),
+  ]
+
   const owner = await login(ctx, content.personalTree.owner)
   if (ensureCommunities) {
     await prepareCommunities(ctx, owner, content, sync)
@@ -974,7 +1191,7 @@ export async function seedDemoContent({
 }
 
 export function parseArgs(argv) {
-  const options = {}
+  const options = { includeAgora: true }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     const value = () => {
@@ -986,6 +1203,7 @@ export function parseArgs(argv) {
     else if (arg === '--introspect-url') options.introspectUrl = value()
     else if (arg === '--content') options.contentPath = path.resolve(value())
     else if (arg === '--images') options.imagesDir = path.resolve(value())
+    else if (arg === '--agora-only') options.agoraOnly = true
     else if (arg === '--dry-run') options.dryRun = true
     else if (arg === '--verbose') options.verbose = true
     else throw new Error(`Unknown argument: ${arg}`)
