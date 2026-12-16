@@ -26,6 +26,7 @@ import type {
 import type { Actor, ProfileViewerState } from '../hydration/actor.js'
 import {
   type AssociatedSiteStandardRecord,
+  type ExternalRecord,
   type SiteStandardDocument,
   type SiteStandardPublication,
   getSiteStandardRecordsFromRefs,
@@ -40,7 +41,7 @@ import {
   parseString,
 } from '../hydration/util.js'
 import type { ImageUriBuilder } from '../image/uri.js'
-import { app, site } from '../lexicons/index.js'
+import { app, com, site } from '../lexicons/index.js'
 import { viewsLogger } from '../logger.js'
 import type { Notification } from '../proto/bsky_pb.js'
 import {
@@ -585,6 +586,86 @@ export class Views {
       'followers',
       state,
     )
+  }
+
+  /**
+   * Everyone listed in the Colaboradores sheet, in the author's order: accepted
+   * collaborators under the same rules as `postCollab`, plus pending invitees
+   * when the viewer is the author.
+   */
+  postCollaborators(
+    uri: AtUriString,
+    state: HydrationState,
+  ): Un$Typed<com.para.feed.defs.CollaboratorView>[] {
+    const collab = state.postCollabs?.get(uri)
+    if (!collab) return []
+    const authorDid = new AtUri(uri).did
+    const isAuthor = state.ctx?.viewer === authorDid
+    const blocks = state.bidirectionalBlocks?.get(authorDid)
+    return mapDefined(collab.collaborators, (c) => {
+      if (!c.accepted && !isAuthor) return undefined
+      if (blocks?.get(c.did)) return undefined
+      if (
+        this.viewerBlockExists(c.did, state) ||
+        this.actorIsNoHosted(c.did, state)
+      ) {
+        return undefined
+      }
+      const actor = this.profileBasic(c.did, state)
+      if (!actor) return undefined
+      return {
+        actor,
+        state: c.accepted ? 'accepted' : 'pending',
+        invitedAt: c.invitedAt as DatetimeString,
+      }
+    })
+  }
+
+  /**
+   * A post's co-authors (PARA collab posts). A collaborator is shown only after
+   * accepting, and not when they and the author block each other or the viewer
+   * blocks or mutes them; the post itself still shows, since the author owns
+   * it. Pending invitations are counted only for the author.
+   */
+  postCollab(
+    uri: AtUriString,
+    state: HydrationState,
+  ): Un$Typed<com.para.feed.defs.CollabView> | undefined {
+    const collab = state.postCollabs?.get(uri)
+    if (!collab) return
+    const authorDid = new AtUri(uri).did
+    const viewer = state.ctx?.viewer
+    const blocks = state.bidirectionalBlocks?.get(authorDid)
+    const shown = collab.collaborators.filter(
+      (c) =>
+        c.accepted &&
+        !blocks?.get(c.did) &&
+        !this.viewerBlockExists(c.did, state) &&
+        !this.viewerMuteExists(c.did, state) &&
+        !this.actorIsNoHosted(c.did, state),
+    )
+    const collaborators = mapDefined(shown, (c) =>
+      this.profileBasic(c.did, state),
+    )
+    const pendingCount =
+      viewer === authorDid
+        ? collab.collaborators.filter((c) => !c.accepted).length
+        : undefined
+    const mine = viewer
+      ? collab.collaborators.find((c) => c.did === viewer)
+      : undefined
+    const viewerState:
+      Un$Typed<com.para.feed.defs.CollabViewerState> | undefined = mine
+      ? mine.accepted
+        ? { state: 'accepted', acceptance: mine.acceptanceUri }
+        : { state: collab.viewerDeclined ? 'declined' : 'invited' }
+      : undefined
+    if (!collaborators.length && !pendingCount && !viewerState) return
+    return {
+      collaborators,
+      pendingCount: pendingCount || undefined,
+      viewer: viewerState,
+    }
   }
 
   knownLikers(
@@ -1165,6 +1246,7 @@ export class Views {
       threadgate: !post.record.reply // only hydrate gate on root post
         ? this.threadgate(threadgateUri, state)
         : undefined,
+      collab: this.postCollab(uri, state),
       debug: state.ctx?.includeDebugField
         ? { post: post.debug, author: author.debug }
         : undefined,
@@ -2887,6 +2969,7 @@ export class Views {
       | RecordInfo<ProfileRecord>
       | Verification
       | Pick<RecordInfo<Required<NotificationRecordDeleted>>, 'cid' | 'record'>
+      | ExternalRecord
       | undefined
       | null
     let starterPackUri: AtUriString | undefined
@@ -2907,6 +2990,11 @@ export class Views {
         record: notificationDeletedRecord,
         cid: notificationDeletedRecordCid,
       }
+    } else if (
+      uri.collection === com.para.feed.collab.$type ||
+      uri.collection === com.para.feed.collabAcceptance.$type
+    ) {
+      recordInfo = state.externalRecords?.get(notif.uri as AtUriString)
     } else if (uri.collection === app.bsky.actor.profile.$type) {
       const actor = state.actors?.get(author.did)
       recordInfo =
@@ -2926,7 +3014,11 @@ export class Views {
     const selfLabels = this.selfLabels({
       uri: parseString<AtUriString>(notif.uri),
       cid: recordInfo.cid,
-      record: recordInfo.record,
+      // Generic records (collab invites) reach here too; selfLabels returns
+      // nothing for types it does not know.
+      record: recordInfo.record as Parameters<
+        typeof this.selfLabels
+      >[0]['record'],
     })
     const indexedAt = notif.timestamp.toDate().toISOString()
     return {

@@ -159,8 +159,11 @@ import listParaVotes from './com/para/community/listVotes.js'
 import getParaDiscourseSnapshot from './com/para/discourse/getSnapshot.js'
 import getParaDiscourseTopics from './com/para/discourse/getTopics.js'
 import getParaDiscourseTopology from './com/para/discourse/getTopology.js'
+import declineCollabInvite from './com/para/feed/declineCollabInvite.js'
 import getParaAuthorFeed from './com/para/feed/getAuthorFeed.js'
+import getCollabInvites from './com/para/feed/getCollabInvites.js'
 import getParaMemes from './com/para/feed/getMemes.js'
+import getPostCollaborators from './com/para/feed/getPostCollaborators.js'
 import getParaPostThread from './com/para/feed/getPostThread.js'
 import getParaPosts from './com/para/feed/getPosts.js'
 import getParaTimeline from './com/para/feed/getTimeline.js'
@@ -301,6 +304,9 @@ export default function (server: Server, ctx: AppContext) {
   getParaOpenQuestionThread(server, ctx)
   getParaPolicyTally(server, ctx)
   getParaConclusion(server, ctx)
+  getPostCollaborators(server, ctx)
+  getCollabInvites(server, ctx)
+  declineCollabInvite(server, ctx)
   getParaFollowThrough(server, ctx)
   listParaFollowThrough(server, ctx)
   listParaCabildeoPositions(server, ctx)

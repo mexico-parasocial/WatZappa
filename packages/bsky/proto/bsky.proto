@@ -2370,6 +2370,55 @@ message GetParaFollowThroughResponse {
 // Conclusions: a steward's summary of a forum or persuasion cabildeo. Returns
 // the newest conclusion by a current steward (conclusion_json, empty when none)
 // and the earlier ones, newest first.
+// Collab posts (com.para.feed.collab). Only invites that passed the
+// invitee's settings are returned; blocks are applied by the caller.
+message PostCollaborator {
+  string did = 1;
+  int32 position = 2;
+  bool accepted = 3;
+  string acceptance_uri = 4;
+  string invited_at = 5;
+}
+
+message PostCollabs {
+  repeated PostCollaborator collaborators = 1;
+  bool viewer_declined = 2;
+}
+
+message GetPostCollabsRequest {
+  repeated string uris = 1;
+  string viewer_did = 2;
+}
+
+// Positional with the request's uris.
+message GetPostCollabsResponse {
+  repeated PostCollabs collabs = 1;
+}
+
+message CollabInvite {
+  string post_uri = 1;
+  string invited_at = 2;
+}
+
+message GetCollabInvitesRequest {
+  string actor_did = 1;
+  int32 limit = 2;
+  string cursor = 3;
+}
+
+message GetCollabInvitesResponse {
+  repeated CollabInvite invites = 1;
+  string cursor = 2;
+}
+
+message SetCollabInviteDeclinedRequest {
+  string actor_did = 1;
+  string post_uri = 2;
+  bool declined = 3;
+}
+
+message SetCollabInviteDeclinedResponse {}
+
 message GetParaConclusionRequest {
   string cabildeo_uri = 1;
 }
@@ -2993,6 +3042,9 @@ service Service {
   rpc GetParaCommunityOpenOffers(GetParaCommunityOpenOffersRequest) returns (ParaJsonPageResponse);
   rpc GetParaFollowThrough(GetParaFollowThroughRequest) returns (GetParaFollowThroughResponse);
   rpc GetParaConclusion(GetParaConclusionRequest) returns (GetParaConclusionResponse);
+  rpc GetPostCollabs(GetPostCollabsRequest) returns (GetPostCollabsResponse);
+  rpc GetCollabInvites(GetCollabInvitesRequest) returns (GetCollabInvitesResponse);
+  rpc SetCollabInviteDeclined(SetCollabInviteDeclinedRequest) returns (SetCollabInviteDeclinedResponse);
   rpc GetParaDiscourseSnapshot(GetParaDiscourseSnapshotRequest) returns (GetParaDiscourseSnapshotResponse);
   rpc GetParaDiscourseTopics(GetParaDiscourseTopicsRequest) returns (GetParaDiscourseTopicsResponse);
   rpc GetParaDiscourseSentiment(GetParaDiscourseSentimentRequest) returns (GetParaDiscourseSentimentResponse);

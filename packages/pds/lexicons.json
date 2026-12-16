@@ -218,6 +218,9 @@
     "com.para.community.shareContent",
     "com.para.community.updateBriefingPack",
     "com.para.community.vote",
+    "com.para.feed.collab",
+    "com.para.feed.collabAcceptance",
+    "com.para.feed.collabDeclaration",
     "com.para.feed.getAuthorFeed",
     "com.para.feed.getPostThread",
     "com.para.feed.getPosts",
@@ -1171,6 +1174,18 @@
     "com.para.community.vote": {
       "uri": "file://../../lexicons/com/para/community/vote.json",
       "cid": "bafyreibz4ydwaa345tbmbwbbj6rrtym3zrcg4hk4c7aawkckzm5fwehzpq"
+    },
+    "com.para.feed.collab": {
+      "uri": "file://../../lexicons/com/para/feed/collab.json",
+      "cid": "bafyreifezjafhkpurmhudavqimouq53p75st74sa3zz27vbsqqi3apmylq"
+    },
+    "com.para.feed.collabAcceptance": {
+      "uri": "file://../../lexicons/com/para/feed/collabAcceptance.json",
+      "cid": "bafyreicqpyzalfhokjv2yjb3m4xivhhpvenvpm5dyad6idrbguxrlufrxm"
+    },
+    "com.para.feed.collabDeclaration": {
+      "uri": "file://../../lexicons/com/para/feed/collabDeclaration.json",
+      "cid": "bafyreihfbe6itvvloud7ajqxbjad44jm7h7yo535iisiq2o4xep7jxtdgi"
     },
     "com.para.feed.getAuthorFeed": {
       "uri": "file://../../lexicons/com/para/feed/getAuthorFeed.json",

@@ -126,6 +126,15 @@ For working with the generated SDK, invoke the focused skills under [.agents/ski
   aside every relation on one at read time; `listOpenOffers` shows a
   non-steward only the offers that name them.
 
+- **Collab posts join two repos.** The author's `com.para.feed.collab`
+  (same rkey as the post) lists invitees; an invitee's own
+  `com.para.feed.collabAcceptance` accepts. Neither grants anything alone:
+  `data-plane/server/collab.ts` joins them from whichever side is indexed, and
+  author-collaborator blocks are applied when read. A collaborator's
+  `feed_item` has type `collab` and the acceptance as its `uri`, so tell
+  reposts apart by `type`, never by `uri !== postUri`. A post edit is indexed
+  as delete + insert: a post indexer must not delete its invites.
+
 - Pilot planning: read [docs/QUARTER_PLAN_2026Q4.md](docs/QUARTER_PLAN_2026Q4.md)
   and its evidence before auditing or scheduling work. It is the canonical
   remaining-work queue, re-baselined 2026-10-05; the old sprint calendars are

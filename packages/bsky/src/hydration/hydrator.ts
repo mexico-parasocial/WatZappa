@@ -72,6 +72,7 @@ import {
   type Likes,
   type Post,
   type PostAggs,
+  type PostCollabs,
   type PostViewerStates,
   type Postgates,
   type Posts,
@@ -167,6 +168,7 @@ export type HydrationState = {
   followBlocks?: FollowBlocks
   threadgates?: Threadgates
   postgates?: Postgates
+  postCollabs?: PostCollabs
   lists?: Lists
   listAggs?: ListAggs
   listMemberships?: ListMembershipStates
@@ -674,6 +676,8 @@ export class Hydrator {
     const knownLikersPromise = options.knownLikers
       ? this.hydrateKnownLikers(options.knownLikers, ctx)
       : undefined
+    // Co-authors of the requested posts. Embedded posts are not looked up.
+    const postCollabsPromise = this.feed.getPostCollabs(uris, ctx.viewer)
 
     state.posts ??= new HydrationMap()
     const addPostsToHydrationState = (posts: Posts) => {
@@ -805,9 +809,24 @@ export class Hydrator {
       }
     })
 
+    // Collaborators need profiles, and a block between a collaborator and the
+    // post's author ends the collaboration, so they join the block pairs.
+    const postCollabs = await postCollabsPromise
+    const collaboratorDids: DidString[] = []
+    postCollabs.forEach((collab, uri) => {
+      if (!collab) return
+      const authorDid = uriToDid(uri)
+      for (const collaborator of collab.collaborators) {
+        if (!collaborator.accepted && authorDid !== ctx.viewer) continue
+        collaboratorDids.push(collaborator.did)
+        authorsAndKnownLikersRelationships.push([authorDid, collaborator.did])
+      }
+    })
+
     const knownProfileDids = dedupeStrs([
       ...allPostUris.map(didFromUri),
       ...knownLikerDids,
+      ...collaboratorDids,
     ])
 
     const [
@@ -869,6 +888,7 @@ export class Hydrator {
         labels,
         threadgates,
         postgates,
+        postCollabs,
         ctx,
       },
     )
@@ -1864,6 +1884,10 @@ export class Hydrator {
     const followUris = collections.get(app.bsky.graph.follow.$type) ?? []
     const verificationUris =
       collections.get(app.bsky.graph.verification.$type) ?? []
+    const collabRecordUris = [
+      ...(collections.get(com.para.feed.collab.$type) ?? []),
+      ...(collections.get(com.para.feed.collabAcceptance.$type) ?? []),
+    ]
     const [
       posts,
       likes,
@@ -1872,6 +1896,7 @@ export class Hydrator {
       verifications,
       labels,
       profileState,
+      collabRecords,
     ] = await Promise.all([
       this.feed.getPosts(postUris), // reason: mention, reply, quote
       this.feed.getLikes(likeUris), // reason: like
@@ -1880,6 +1905,8 @@ export class Hydrator {
       this.graph.getVerifications(verificationUris), // reason: verified
       this.label.getLabelsForSubjects(uris, ctx.labelers),
       this.hydrateProfiles(uris.map(didFromUri), ctx),
+      // reason: collab-invite, collab-accept
+      this.external.getRecordsByURI(collabRecordUris),
     ])
     const viewerRootPostUris = new Set<AtUriString>()
     for (const notif of notifs) {
@@ -1915,6 +1942,7 @@ export class Hydrator {
     ])
     actionTakedownLabels(postUris, posts, labels)
     return mergeManyStates(profileState, starterPackState, {
+      externalRecords: collabRecords,
       posts,
       likes,
       reposts,
@@ -2522,6 +2550,7 @@ export const mergeStates = (
     followBlocks: mergeMaps(stateA.followBlocks, stateB.followBlocks),
     threadgates: mergeMaps(stateA.threadgates, stateB.threadgates),
     postgates: mergeMaps(stateA.postgates, stateB.postgates),
+    postCollabs: mergeMaps(stateA.postCollabs, stateB.postCollabs),
     lists: mergeMaps(stateA.lists, stateB.lists),
     listAggs: mergeMaps(stateA.listAggs, stateB.listAggs),
     listMemberships: mergeNestedMaps(

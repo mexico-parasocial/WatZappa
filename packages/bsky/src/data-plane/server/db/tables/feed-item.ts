@@ -3,7 +3,8 @@ export const tableName = 'feed_item'
 export interface FeedItem {
   uri: string
   cid: string
-  type: 'post' | 'repost'
+  /** 'collab' puts a co-authored post on a collaborator's feeds; `uri` is their acceptance. */
+  type: 'post' | 'repost' | 'collab'
   postUri: string
   originatorDid: string
   sortAt: string

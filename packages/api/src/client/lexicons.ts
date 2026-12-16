@@ -4033,6 +4033,12 @@ export const schemaDict: Record<string, LexiconDoc> = {
             description:
               "PARA: net public reactions (up minus down). A viewer's signed vote overrides their like.",
           },
+          collab: {
+            type: 'ref',
+            ref: 'lex:com.para.feed.defs#collabView',
+            description:
+              "PARA: the post's co-authors. Absent when it has none.",
+          },
         },
       },
       viewerState: {
@@ -33079,6 +33085,89 @@ export const schemaDict: Record<string, LexiconDoc> = {
       },
     },
   },
+  ComParaFeedDefs: {
+    lexicon: 1,
+    id: 'com.para.feed.defs',
+    defs: {
+      collabView: {
+        type: 'object',
+        description:
+          'The co-authors of a post besides its author. Only collaborators who accepted, and whom neither the author nor the viewer blocks, are listed.',
+        required: ['collaborators'],
+        properties: {
+          collaborators: {
+            type: 'array',
+            maxLength: 5,
+            items: {
+              type: 'ref',
+              ref: 'lex:app.bsky.actor.defs#profileViewBasic',
+            },
+          },
+          pendingCount: {
+            type: 'integer',
+            minimum: 0,
+            description:
+              "Invitations not yet accepted. Returned only to the post's author.",
+          },
+          viewer: {
+            type: 'ref',
+            ref: 'lex:com.para.feed.defs#collabViewerState',
+          },
+        },
+      },
+      collabViewerState: {
+        type: 'object',
+        description:
+          "The viewer's own part in the collaboration, when they were invited.",
+        required: ['state'],
+        properties: {
+          state: {
+            type: 'string',
+            knownValues: ['invited', 'accepted', 'declined'],
+          },
+          acceptance: {
+            type: 'string',
+            format: 'at-uri',
+            description:
+              "The viewer's com.para.feed.collabAcceptance, when accepted.",
+          },
+        },
+      },
+      collaboratorView: {
+        type: 'object',
+        required: ['actor', 'state', 'invitedAt'],
+        properties: {
+          actor: {
+            type: 'ref',
+            ref: 'lex:app.bsky.actor.defs#profileViewBasic',
+          },
+          state: {
+            type: 'string',
+            description: "'pending' is returned only to the post's author.",
+            knownValues: ['accepted', 'pending'],
+          },
+          invitedAt: {
+            type: 'string',
+            format: 'datetime',
+          },
+        },
+      },
+      collabInviteView: {
+        type: 'object',
+        required: ['post', 'invitedAt'],
+        properties: {
+          post: {
+            type: 'ref',
+            ref: 'lex:app.bsky.feed.defs#postView',
+          },
+          invitedAt: {
+            type: 'string',
+            format: 'datetime',
+          },
+        },
+      },
+    },
+  },
   ComParaFeedGetAuthorFeed: {
     lexicon: 1,
     id: 'com.para.feed.getAuthorFeed',
@@ -44840,6 +44929,7 @@ export const ids = {
   ComParaDiscourseGetSnapshot: 'com.para.discourse.getSnapshot',
   ComParaDiscourseGetTopics: 'com.para.discourse.getTopics',
   ComParaDiscourseGetTopology: 'com.para.discourse.getTopology',
+  ComParaFeedDefs: 'com.para.feed.defs',
   ComParaFeedGetAuthorFeed: 'com.para.feed.getAuthorFeed',
   ComParaFeedGetMemes: 'com.para.feed.getMemes',
   ComParaFeedGetPostThread: 'com.para.feed.getPostThread',

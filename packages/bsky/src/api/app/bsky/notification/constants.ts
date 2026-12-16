@@ -1,5 +1,7 @@
 // As they come from the dataplane.
 export const NOTIFICATION_REASON = {
+  COLLAB_ACCEPT: 'collab-accept',
+  COLLAB_INVITE: 'collab-invite',
   CONTACT_MATCH: 'contact-match',
   FOLLOW: 'follow',
   FOLLOW_BACK: 'follow-back',

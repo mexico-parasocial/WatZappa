@@ -3,6 +3,7 @@ import { type Insertable, type Selectable, sql } from 'kysely'
 import type { CID } from 'multiformats/cid'
 import { AtUri, normalizeDatetimeAlways } from '@atproto/syntax'
 import type { BackgroundQueue } from '../../background.js'
+import { syncCollabFeedItemsForPost } from '../../collab.js'
 import type {
   DatabaseSchema,
   DatabaseSchemaType,
@@ -104,6 +105,11 @@ const insertFn = async (
 
   if (!insertedPost) {
     return null
+  }
+
+  // See post.ts: re-join collaborators who accepted before (re)indexing.
+  if (!obj.reply) {
+    await syncCollabFeedItemsForPost(db, post.uri)
   }
 
   await indexPostDiscourse(db, uri, obj.text, timestamp)

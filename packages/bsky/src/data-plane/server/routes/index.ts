@@ -10,6 +10,7 @@ import bookmarks from './bookmarks.js'
 import briefingPack from './briefing-pack.js'
 import cabildeo from './cabildeo.js'
 import civicTree from './civic-tree.js'
+import collabs from './collabs.js'
 import collections from './collections.js'
 import communityActivities from './community-activities.js'
 import communityCivicTree from './community-civic-tree.js'
@@ -92,6 +93,7 @@ export default (db: Database, idResolver: IdResolver) =>
         ...community(db),
         ...communityActivities(db),
         ...conclusion(db),
+        ...collabs(db),
         ...followThrough(db),
         ...civicTree(db),
         ...communityCivicTree(db),

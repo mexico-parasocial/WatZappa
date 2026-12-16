@@ -797,7 +797,7 @@
     },
     "app.bsky.feed.defs": {
       "uri": "file://../../lexicons-overrides/app/bsky/feed/defs.json",
-      "cid": "bafyreifl2fpirula2ttkbkjafpxf5h72zaa7kximl3eeg7oeksq35ux76i"
+      "cid": "bafyreihsqp2qlvem4ceisdnc5pnpz2arr4m3ldpo6p64fsahkdg2ljjwcy"
     },
     "app.bsky.feed.describeFeedGenerator": {
       "uri": "https://raw.githubusercontent.com/bluesky-social/bsky/refs/heads/main/lexicons/app/bsky/feed/describeFeedGenerator.json",
@@ -2326,6 +2326,10 @@
     "com.para.discourse.getTopology": {
       "uri": "file://../../lexicons/com/para/discourse/getTopology.json",
       "cid": "bafyreicmsccl4b4zm27dr4eb6sz6yuqopap6xvyq6w6zcics5srz76a3fa"
+    },
+    "com.para.feed.defs": {
+      "uri": "file://../../lexicons/com/para/feed/defs.json",
+      "cid": "bafyreiavoxjekyjempawyw3a42bxavp4g22a2xmkusxx2j3x77zbg7fxcy"
     },
     "com.para.feed.getAuthorFeed": {
       "uri": "file://../../lexicons/com/para/feed/getAuthorFeed.json",

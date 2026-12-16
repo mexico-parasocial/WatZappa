@@ -18,6 +18,7 @@ import type * as AppBskyEmbedExternal from '../embed/external.js'
 import type * as AppBskyEmbedRecord from '../embed/record.js'
 import type * as AppBskyEmbedRecordWithMedia from '../embed/recordWithMedia.js'
 import type * as ComAtprotoLabelDefs from '../../../com/atproto/label/defs.js'
+import type * as ComParaFeedDefs from '../../../com/para/feed/defs.js'
 import type * as AppBskyRichtextFacet from '../richtext/facet.js'
 import type * as AppBskyGraphDefs from '../graph/defs.js'
 
@@ -52,6 +53,7 @@ export interface PostView {
   debug?: { [_ in string]: unknown }
   /** PARA: net public reactions (up minus down). A viewer's signed vote overrides their like. */
   voteScore?: number
+  collab?: ComParaFeedDefs.CollabView
 }
 
 const hashPostView = 'postView'

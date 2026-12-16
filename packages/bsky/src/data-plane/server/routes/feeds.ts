@@ -17,7 +17,21 @@ export default (db: Database): Partial<ServiceImpl<typeof Service>> => ({
     let builder = db.db
       .selectFrom('para_post')
       .selectAll('para_post')
-      .where('creator', '=', req.actorDid)
+      .where((eb) =>
+        eb.or([
+          eb('para_post.creator', '=', req.actorDid),
+          // Posts the actor co-authors.
+          eb.exists(
+            eb
+              .selectFrom('feed_item')
+              .whereRef('feed_item.postUri', '=', 'para_post.uri')
+              .where('feed_item.type', '=', 'collab')
+              .where('feed_item.originatorDid', '=', req.actorDid)
+              .where(collabNotBlocked)
+              .select('feed_item.uri'),
+          ),
+        ]),
+      )
 
     if (req.party) {
       builder = builder.where(paraMetaMatches('party', req.party))
@@ -161,9 +175,53 @@ export default (db: Database): Partial<ServiceImpl<typeof Service>> => ({
       tryIndex: true,
     })
 
-    const [followRes, selfRes] = await Promise.all([
+    // Posts co-authored by someone the viewer follows, or by the viewer.
+    let collabQb = db.db
+      .selectFrom('para_post')
+      .innerJoin('feed_item', (join) =>
+        join
+          .onRef('feed_item.postUri', '=', 'para_post.uri')
+          .on('feed_item.type', '=', 'collab'),
+      )
+      .where((eb) =>
+        eb.or([
+          eb('feed_item.originatorDid', '=', actorDid),
+          eb.exists(
+            eb
+              .selectFrom('follow')
+              .whereRef('follow.subjectDid', '=', 'feed_item.originatorDid')
+              .where('follow.creator', '=', actorDid)
+              .select('follow.uri'),
+          ),
+        ]),
+      )
+      .where(collabNotBlocked)
+      .selectAll('para_post')
+
+    if (req.party) {
+      collabQb = collabQb.where(paraMetaMatches('party', req.party))
+    }
+    if (req.community) {
+      collabQb = collabQb.where(paraMetaMatches('community', req.community))
+    }
+    if (req.flairTag) {
+      collabQb = collabQb.where(paraFlairMatches(req.flairTag))
+    }
+    if (req.postType) {
+      collabQb = collabQb.where(paraPostTypeMatches(req.postType))
+    }
+
+    collabQb = paginate(collabQb, {
+      limit,
+      cursor,
+      keyset,
+      tryIndex: true,
+    })
+
+    const [followRes, selfRes, collabRes] = await Promise.all([
       followQb.execute(),
       selfQb.execute(),
+      collabQb.execute(),
     ])
 
     // Use own posts to fill space left by followed-account posts. When followed-account
@@ -177,7 +235,14 @@ export default (db: Database): Partial<ServiceImpl<typeof Service>> => ({
     // The extra own post proves that another page exists, but is not part of this page.
     const selfHasMore = selfRes.length > selfLimit
     const selfItems = selfRes.slice(0, selfLimit)
-    const feedItems = [...followRes, ...selfItems].sort((a, b) => {
+    // A post can arrive through its author and through collaborators; the
+    // copies share their sort key, so dropping them keeps pagination exact.
+    const feedItems = dedupeByPost(
+      [...followRes, ...selfItems, ...collabRes].map((row) => ({
+        ...row,
+        postUri: row.uri,
+      })),
+    ).sort((a, b) => {
       if (a.sortAt > b.sortAt) return -1
       if (a.sortAt < b.sortAt) return 1
       return a.cid > b.cid ? -1 : 1
@@ -345,6 +410,7 @@ export default (db: Database): Partial<ServiceImpl<typeof Service>> => ({
       .innerJoin('post', 'post.uri', 'feed_item.postUri')
       .selectAll('feed_item')
       .where('originatorDid', '=', actorDid)
+      .where(collabNotBlocked)
     if (feedType === FeedType.POSTS_WITH_MEDIA) {
       builder = builder
         // only your own posts
@@ -413,6 +479,7 @@ export default (db: Database): Partial<ServiceImpl<typeof Service>> => ({
       .selectFrom('feed_item')
       .innerJoin('follow', 'follow.subjectDid', 'feed_item.originatorDid')
       .where('follow.creator', '=', actorDid)
+      .where(collabNotBlocked)
       .selectAll('feed_item')
     followQb = paginate(followQb, {
       limit,
@@ -424,6 +491,7 @@ export default (db: Database): Partial<ServiceImpl<typeof Service>> => ({
     let selfQb = db.db
       .selectFrom('feed_item')
       .where('feed_item.originatorDid', '=', actorDid)
+      .where(collabNotBlocked)
       .selectAll('feed_item')
     selfQb = paginate(selfQb, {
       limit,
@@ -456,7 +524,9 @@ export default (db: Database): Partial<ServiceImpl<typeof Service>> => ({
     if (page.items.length === 0) {
       return { items: [], cursor: exhaustedCursor(since) }
     }
-    const items = page.items.map(feedItemFromRow)
+    // Paginate first so cursors stay on real rows, then drop repeats of a post
+    // that arrived through its author and a collaborator.
+    const items = dedupeCollabItems(page.items).map(feedItemFromRow)
     const startCursor = keyset.packFromResult(page.items[0])
     // The combined results exceeded the requested limit.
     if (page.cursor) {
@@ -539,11 +609,65 @@ const assertValidSince = (keyset: TimeCidKeyset, since: string) => {
 
 // @NOTE does not support additional fields in the protos specific to author feeds
 // and timelines. at the time of writing, hydration/view implementations do not rely on them.
-const feedItemFromRow = (row: { postUri: string; uri: string }) => {
+const feedItemFromRow = (row: {
+  postUri: string
+  uri: string
+  type: string
+}) => {
   return {
     uri: row.postUri,
-    repost: row.uri === row.postUri ? undefined : row.uri,
+    // A collab item's uri is the collaborator's acceptance, not a repost.
+    repost: row.type === 'repost' ? row.uri : undefined,
   }
+}
+
+/*
+ * A collab item reaches a collaborator's feeds only while neither the post's
+ * author nor the collaborator blocks the other (PARA collab rule CP6).
+ */
+const collabNotBlocked = sql<boolean>`(
+  "feed_item"."type" <> 'collab' or not exists (
+    select 1 from "actor_block" as "collab_block"
+    where (
+      "collab_block"."creator" = "feed_item"."originatorDid"
+      and "collab_block"."subjectDid" = split_part("feed_item"."postUri", '/', 3)
+    ) or (
+      "collab_block"."subjectDid" = "feed_item"."originatorDid"
+      and "collab_block"."creator" = split_part("feed_item"."postUri", '/', 3)
+    )
+  )
+)`
+
+/**
+ * Drops a collab item when its post is already on the page, so a co-authored
+ * post reaches a timeline once (CP11). Other items, reposts included, are left
+ * alone.
+ */
+const dedupeCollabItems = <T extends { postUri: string; type: string }>(
+  items: T[],
+): T[] => {
+  const nonCollab = new Set(
+    items.filter((item) => item.type !== 'collab').map((item) => item.postUri),
+  )
+  const seenCollab = new Set<string>()
+  return items.filter((item) => {
+    if (item.type !== 'collab') return true
+    if (nonCollab.has(item.postUri) || seenCollab.has(item.postUri)) {
+      return false
+    }
+    seenCollab.add(item.postUri)
+    return true
+  })
+}
+
+/** Keeps the first row per post, for queries that return posts, not items. */
+const dedupeByPost = <T extends { postUri: string }>(items: T[]): T[] => {
+  const seen = new Set<string>()
+  return items.filter((item) => {
+    if (seen.has(item.postUri)) return false
+    seen.add(item.postUri)
+    return true
+  })
 }
 
 const paraMetaMatches = (column: 'party' | 'community', value: string) => {

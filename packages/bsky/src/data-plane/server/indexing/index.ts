@@ -46,6 +46,9 @@ import * as List from './plugins/list.js'
 import * as NotifDeclaration from './plugins/notif-declaration.js'
 import * as OpenQuestionVote from './plugins/open-question-vote.js'
 import * as OpenQuestion from './plugins/open-question.js'
+import * as ParaCollabAcceptance from './plugins/para-collab-acceptance.js'
+import * as ParaCollabDeclaration from './plugins/para-collab-declaration.js'
+import * as ParaCollab from './plugins/para-collab.js'
 import * as ParaCommunityAccountProfile from './plugins/para-community-account-profile.js'
 import * as ParaCommunityActivity from './plugins/para-community-activity.js'
 import * as ParaCommunityBriefingPack from './plugins/para-community-briefing-pack.js'
@@ -112,6 +115,9 @@ export class IndexingService {
     paraCommunityLedgerEntry: ParaCommunityActivity.LedgerEntryPluginType
     paraCommunityWikiPage: ParaCommunityActivity.WikiPagePluginType
     paraConclusion: ParaConclusion.ConclusionPluginType
+    paraCollab: ParaCollab.PluginType
+    paraCollabAcceptance: ParaCollabAcceptance.PluginType
+    paraCollabDeclaration: ParaCollabDeclaration.PluginType
     paraFollowThrough: ParaFollowThrough.FollowThroughPluginType
     paraFollowThroughUpdate: ParaFollowThrough.FollowThroughUpdatePluginType
     paraCommunitySharedContent: ParaCommunitySharedContent.PluginType
@@ -204,6 +210,15 @@ export class IndexingService {
         this.background,
       ),
       paraConclusion: ParaConclusion.makePlugin(this.db, this.background),
+      paraCollab: ParaCollab.makePlugin(this.db, this.background),
+      paraCollabAcceptance: ParaCollabAcceptance.makePlugin(
+        this.db,
+        this.background,
+      ),
+      paraCollabDeclaration: ParaCollabDeclaration.makePlugin(
+        this.db,
+        this.background,
+      ),
       paraFollowThrough: ParaFollowThrough.makeItemPlugin(
         this.db,
         this.background,

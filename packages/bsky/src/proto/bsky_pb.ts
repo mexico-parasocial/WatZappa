@@ -17348,7 +17348,410 @@ export class GetParaFollowThroughResponse extends Message<GetParaFollowThroughRe
  * Conclusions: a steward's summary of a forum or persuasion cabildeo. Returns
  * the newest conclusion by a current steward (conclusion_json, empty when none)
  * and the earlier ones, newest first.
+ * Collab posts (com.para.feed.collab). Only invites that passed the
+ * invitee's settings are returned; blocks are applied by the caller.
  *
+ * @generated from message bsky.PostCollaborator
+ */
+export class PostCollaborator extends Message<PostCollaborator> {
+  /**
+   * @generated from field: string did = 1;
+   */
+  did = "";
+
+  /**
+   * @generated from field: int32 position = 2;
+   */
+  position = 0;
+
+  /**
+   * @generated from field: bool accepted = 3;
+   */
+  accepted = false;
+
+  /**
+   * @generated from field: string acceptance_uri = 4;
+   */
+  acceptanceUri = "";
+
+  /**
+   * @generated from field: string invited_at = 5;
+   */
+  invitedAt = "";
+
+  constructor(data?: PartialMessage<PostCollaborator>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.PostCollaborator";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "did", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "position", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+    { no: 3, name: "accepted", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+    { no: 4, name: "acceptance_uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 5, name: "invited_at", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): PostCollaborator {
+    return new PostCollaborator().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): PostCollaborator {
+    return new PostCollaborator().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): PostCollaborator {
+    return new PostCollaborator().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: PostCollaborator | PlainMessage<PostCollaborator> | undefined, b: PostCollaborator | PlainMessage<PostCollaborator> | undefined): boolean {
+    return proto3.util.equals(PostCollaborator, a, b);
+  }
+}
+
+/**
+ * @generated from message bsky.PostCollabs
+ */
+export class PostCollabs extends Message<PostCollabs> {
+  /**
+   * @generated from field: repeated bsky.PostCollaborator collaborators = 1;
+   */
+  collaborators: PostCollaborator[] = [];
+
+  /**
+   * @generated from field: bool viewer_declined = 2;
+   */
+  viewerDeclined = false;
+
+  constructor(data?: PartialMessage<PostCollabs>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.PostCollabs";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "collaborators", kind: "message", T: PostCollaborator, repeated: true },
+    { no: 2, name: "viewer_declined", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): PostCollabs {
+    return new PostCollabs().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): PostCollabs {
+    return new PostCollabs().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): PostCollabs {
+    return new PostCollabs().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: PostCollabs | PlainMessage<PostCollabs> | undefined, b: PostCollabs | PlainMessage<PostCollabs> | undefined): boolean {
+    return proto3.util.equals(PostCollabs, a, b);
+  }
+}
+
+/**
+ * @generated from message bsky.GetPostCollabsRequest
+ */
+export class GetPostCollabsRequest extends Message<GetPostCollabsRequest> {
+  /**
+   * @generated from field: repeated string uris = 1;
+   */
+  uris: string[] = [];
+
+  /**
+   * @generated from field: string viewer_did = 2;
+   */
+  viewerDid = "";
+
+  constructor(data?: PartialMessage<GetPostCollabsRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.GetPostCollabsRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "uris", kind: "scalar", T: 9 /* ScalarType.STRING */, repeated: true },
+    { no: 2, name: "viewer_did", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetPostCollabsRequest {
+    return new GetPostCollabsRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetPostCollabsRequest {
+    return new GetPostCollabsRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetPostCollabsRequest {
+    return new GetPostCollabsRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetPostCollabsRequest | PlainMessage<GetPostCollabsRequest> | undefined, b: GetPostCollabsRequest | PlainMessage<GetPostCollabsRequest> | undefined): boolean {
+    return proto3.util.equals(GetPostCollabsRequest, a, b);
+  }
+}
+
+/**
+ * Positional with the request's uris.
+ *
+ * @generated from message bsky.GetPostCollabsResponse
+ */
+export class GetPostCollabsResponse extends Message<GetPostCollabsResponse> {
+  /**
+   * @generated from field: repeated bsky.PostCollabs collabs = 1;
+   */
+  collabs: PostCollabs[] = [];
+
+  constructor(data?: PartialMessage<GetPostCollabsResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.GetPostCollabsResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "collabs", kind: "message", T: PostCollabs, repeated: true },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetPostCollabsResponse {
+    return new GetPostCollabsResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetPostCollabsResponse {
+    return new GetPostCollabsResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetPostCollabsResponse {
+    return new GetPostCollabsResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetPostCollabsResponse | PlainMessage<GetPostCollabsResponse> | undefined, b: GetPostCollabsResponse | PlainMessage<GetPostCollabsResponse> | undefined): boolean {
+    return proto3.util.equals(GetPostCollabsResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message bsky.CollabInvite
+ */
+export class CollabInvite extends Message<CollabInvite> {
+  /**
+   * @generated from field: string post_uri = 1;
+   */
+  postUri = "";
+
+  /**
+   * @generated from field: string invited_at = 2;
+   */
+  invitedAt = "";
+
+  constructor(data?: PartialMessage<CollabInvite>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.CollabInvite";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "post_uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "invited_at", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): CollabInvite {
+    return new CollabInvite().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): CollabInvite {
+    return new CollabInvite().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): CollabInvite {
+    return new CollabInvite().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: CollabInvite | PlainMessage<CollabInvite> | undefined, b: CollabInvite | PlainMessage<CollabInvite> | undefined): boolean {
+    return proto3.util.equals(CollabInvite, a, b);
+  }
+}
+
+/**
+ * @generated from message bsky.GetCollabInvitesRequest
+ */
+export class GetCollabInvitesRequest extends Message<GetCollabInvitesRequest> {
+  /**
+   * @generated from field: string actor_did = 1;
+   */
+  actorDid = "";
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit = 0;
+
+  /**
+   * @generated from field: string cursor = 3;
+   */
+  cursor = "";
+
+  constructor(data?: PartialMessage<GetCollabInvitesRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.GetCollabInvitesRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "actor_did", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "limit", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+    { no: 3, name: "cursor", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetCollabInvitesRequest {
+    return new GetCollabInvitesRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetCollabInvitesRequest {
+    return new GetCollabInvitesRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetCollabInvitesRequest {
+    return new GetCollabInvitesRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetCollabInvitesRequest | PlainMessage<GetCollabInvitesRequest> | undefined, b: GetCollabInvitesRequest | PlainMessage<GetCollabInvitesRequest> | undefined): boolean {
+    return proto3.util.equals(GetCollabInvitesRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message bsky.GetCollabInvitesResponse
+ */
+export class GetCollabInvitesResponse extends Message<GetCollabInvitesResponse> {
+  /**
+   * @generated from field: repeated bsky.CollabInvite invites = 1;
+   */
+  invites: CollabInvite[] = [];
+
+  /**
+   * @generated from field: string cursor = 2;
+   */
+  cursor = "";
+
+  constructor(data?: PartialMessage<GetCollabInvitesResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.GetCollabInvitesResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "invites", kind: "message", T: CollabInvite, repeated: true },
+    { no: 2, name: "cursor", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): GetCollabInvitesResponse {
+    return new GetCollabInvitesResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): GetCollabInvitesResponse {
+    return new GetCollabInvitesResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): GetCollabInvitesResponse {
+    return new GetCollabInvitesResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: GetCollabInvitesResponse | PlainMessage<GetCollabInvitesResponse> | undefined, b: GetCollabInvitesResponse | PlainMessage<GetCollabInvitesResponse> | undefined): boolean {
+    return proto3.util.equals(GetCollabInvitesResponse, a, b);
+  }
+}
+
+/**
+ * @generated from message bsky.SetCollabInviteDeclinedRequest
+ */
+export class SetCollabInviteDeclinedRequest extends Message<SetCollabInviteDeclinedRequest> {
+  /**
+   * @generated from field: string actor_did = 1;
+   */
+  actorDid = "";
+
+  /**
+   * @generated from field: string post_uri = 2;
+   */
+  postUri = "";
+
+  /**
+   * @generated from field: bool declined = 3;
+   */
+  declined = false;
+
+  constructor(data?: PartialMessage<SetCollabInviteDeclinedRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.SetCollabInviteDeclinedRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "actor_did", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "post_uri", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "declined", kind: "scalar", T: 8 /* ScalarType.BOOL */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): SetCollabInviteDeclinedRequest {
+    return new SetCollabInviteDeclinedRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): SetCollabInviteDeclinedRequest {
+    return new SetCollabInviteDeclinedRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): SetCollabInviteDeclinedRequest {
+    return new SetCollabInviteDeclinedRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: SetCollabInviteDeclinedRequest | PlainMessage<SetCollabInviteDeclinedRequest> | undefined, b: SetCollabInviteDeclinedRequest | PlainMessage<SetCollabInviteDeclinedRequest> | undefined): boolean {
+    return proto3.util.equals(SetCollabInviteDeclinedRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message bsky.SetCollabInviteDeclinedResponse
+ */
+export class SetCollabInviteDeclinedResponse extends Message<SetCollabInviteDeclinedResponse> {
+  constructor(data?: PartialMessage<SetCollabInviteDeclinedResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "bsky.SetCollabInviteDeclinedResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): SetCollabInviteDeclinedResponse {
+    return new SetCollabInviteDeclinedResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): SetCollabInviteDeclinedResponse {
+    return new SetCollabInviteDeclinedResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): SetCollabInviteDeclinedResponse {
+    return new SetCollabInviteDeclinedResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: SetCollabInviteDeclinedResponse | PlainMessage<SetCollabInviteDeclinedResponse> | undefined, b: SetCollabInviteDeclinedResponse | PlainMessage<SetCollabInviteDeclinedResponse> | undefined): boolean {
+    return proto3.util.equals(SetCollabInviteDeclinedResponse, a, b);
+  }
+}
+
+/**
  * @generated from message bsky.GetParaConclusionRequest
  */
 export class GetParaConclusionRequest extends Message<GetParaConclusionRequest> {

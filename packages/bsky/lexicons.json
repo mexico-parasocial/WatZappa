@@ -454,8 +454,15 @@
     "com.para.discourse.getSnapshot",
     "com.para.discourse.getTopics",
     "com.para.discourse.getTopology",
+    "com.para.feed.collab",
+    "com.para.feed.collabAcceptance",
+    "com.para.feed.collabDeclaration",
+    "com.para.feed.declineCollabInvite",
+    "com.para.feed.defs",
     "com.para.feed.getAuthorFeed",
+    "com.para.feed.getCollabInvites",
     "com.para.feed.getMemes",
+    "com.para.feed.getPostCollaborators",
     "com.para.feed.getPostThread",
     "com.para.feed.getPosts",
     "com.para.feed.getTimeline",
@@ -801,7 +808,7 @@
     },
     "app.bsky.feed.defs": {
       "uri": "file://../../lexicons-overrides/app/bsky/feed/defs.json",
-      "cid": "bafyreifl2fpirula2ttkbkjafpxf5h72zaa7kximl3eeg7oeksq35ux76i"
+      "cid": "bafyreihsqp2qlvem4ceisdnc5pnpz2arr4m3ldpo6p64fsahkdg2ljjwcy"
     },
     "app.bsky.feed.describeFeedGenerator": {
       "uri": "https://raw.githubusercontent.com/bluesky-social/bsky/refs/heads/main/lexicons/app/bsky/feed/describeFeedGenerator.json",
@@ -2355,13 +2362,41 @@
       "uri": "file://../../lexicons/com/para/discourse/getTopology.json",
       "cid": "bafyreicmsccl4b4zm27dr4eb6sz6yuqopap6xvyq6w6zcics5srz76a3fa"
     },
+    "com.para.feed.collab": {
+      "uri": "file://../../lexicons/com/para/feed/collab.json",
+      "cid": "bafyreifezjafhkpurmhudavqimouq53p75st74sa3zz27vbsqqi3apmylq"
+    },
+    "com.para.feed.collabAcceptance": {
+      "uri": "file://../../lexicons/com/para/feed/collabAcceptance.json",
+      "cid": "bafyreicqpyzalfhokjv2yjb3m4xivhhpvenvpm5dyad6idrbguxrlufrxm"
+    },
+    "com.para.feed.collabDeclaration": {
+      "uri": "file://../../lexicons/com/para/feed/collabDeclaration.json",
+      "cid": "bafyreihfbe6itvvloud7ajqxbjad44jm7h7yo535iisiq2o4xep7jxtdgi"
+    },
+    "com.para.feed.declineCollabInvite": {
+      "uri": "file://../../lexicons/com/para/feed/declineCollabInvite.json",
+      "cid": "bafyreicy3ltka73nco6bohapmu5uiotz34bmygeihbuagnotrn3xoc6fra"
+    },
+    "com.para.feed.defs": {
+      "uri": "file://../../lexicons/com/para/feed/defs.json",
+      "cid": "bafyreiavoxjekyjempawyw3a42bxavp4g22a2xmkusxx2j3x77zbg7fxcy"
+    },
     "com.para.feed.getAuthorFeed": {
       "uri": "file://../../lexicons/com/para/feed/getAuthorFeed.json",
       "cid": "bafyreierai6vluwv32lyjjrkwrdayonhixbbgtp72jx5c4y77q2s44i5s4"
     },
+    "com.para.feed.getCollabInvites": {
+      "uri": "file://../../lexicons/com/para/feed/getCollabInvites.json",
+      "cid": "bafyreiagth2u2g6gow4t2srj7j2c2fgu4bozuu3gdpr5roqjpfrgna6kkm"
+    },
     "com.para.feed.getMemes": {
       "uri": "file://../../lexicons/com/para/feed/getMemes.json",
       "cid": "bafyreiaed5a6tskzulrw3dp6kr2psm3gxy6ktbs3nnjulxlcuhv2f7ywy4"
+    },
+    "com.para.feed.getPostCollaborators": {
+      "uri": "file://../../lexicons/com/para/feed/getPostCollaborators.json",
+      "cid": "bafyreidbmsztudljl2mt27ghz72ise4wqm3pyws3azbcxvxmlhk45fih6e"
     },
     "com.para.feed.getPostThread": {
       "uri": "file://../../lexicons/com/para/feed/getPostThread.json",

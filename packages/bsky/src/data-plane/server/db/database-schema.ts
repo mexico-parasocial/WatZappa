@@ -53,6 +53,7 @@ import type * as paraQvlIntensity from './tables/para-qvl-intensity.js'
 import type * as paraQvlVote from './tables/para-qvl-vote.js'
 import type * as paraStatus from './tables/para-status.js'
 import type * as postAgg from './tables/post-agg.js'
+import type * as postCollab from './tables/post-collab.js'
 import type * as postEmbed from './tables/post-embed.js'
 import type * as postgate from './tables/post-gate.js'
 import type * as postSubscription from './tables/post-subscription.js'
@@ -126,6 +127,7 @@ export type DatabaseSchemaType = duplicateRecord.PartialDB &
   draft.PartialDB &
   paraCommunityAccount.PartialDB &
   paraConclusion.PartialDB &
+  postCollab.PartialDB &
   paraCommunityBriefingPack.PartialDB &
   paraCommunityActivity.PartialDB &
   paraFollowThrough.PartialDB &

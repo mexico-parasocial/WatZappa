@@ -13,6 +13,7 @@ import {
 import type { RecordWithMedia } from '../../../../views/types.js'
 import { parsePostgate } from '../../../../views/util.js'
 import type { BackgroundQueue } from '../../background.js'
+import { syncCollabFeedItemsForPost } from '../../collab.js'
 import type {
   DatabaseSchema,
   DatabaseSchemaType,
@@ -108,6 +109,11 @@ const insertFn = async (
   ])
   if (!insertedPost) {
     return null // Post already indexed
+  }
+  // Collaborators who accepted before the post was (re)indexed get their feed
+  // items back. A post edit is a delete + insert, which drops them.
+  if (!obj.reply) {
+    await syncCollabFeedItemsForPost(db, post.uri)
   }
 
   if (obj.reply) {

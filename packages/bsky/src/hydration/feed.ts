@@ -69,6 +69,24 @@ export type PostAgg = {
 
 export type PostAggs = HydrationMap<AtUriString, PostAgg>
 
+/** An invitee of a collab post whose invite settings allowed the invitation. */
+export type PostCollaborator = {
+  did: DidString
+  position: number
+  accepted: boolean
+  acceptanceUri?: AtUriString
+  invitedAt: string
+}
+
+export type PostCollab = {
+  collaborators: PostCollaborator[]
+  /** The viewer privately declined their invitation to this post. */
+  viewerDeclined: boolean
+}
+
+/** Only posts with at least one invitee have an entry. */
+export type PostCollabs = HydrationMap<AtUriString, PostCollab>
+
 export type Like = RecordInfo<LikeRecord>
 export type Likes = HydrationMap<AtUriString, Like>
 
@@ -403,6 +421,34 @@ export class FeedHydrator {
       map.set(uris[i], record ?? null)
     }
 
+    return map
+  }
+
+  async getPostCollabs(
+    uris: AtUriString[],
+    viewer?: DidString | null,
+  ): Promise<PostCollabs> {
+    const map: PostCollabs = new HydrationMap()
+    if (!uris.length) return map
+    const res = await this.dataplane.getPostCollabs({
+      uris,
+      viewerDid: viewer ?? undefined,
+    })
+    for (let i = 0; i < uris.length; i++) {
+      const collab = res.collabs[i]
+      if (!collab?.collaborators.length) continue
+      map.set(uris[i], {
+        viewerDeclined: collab.viewerDeclined,
+        collaborators: collab.collaborators.map((c) => ({
+          did: c.did as DidString,
+          position: c.position,
+          accepted: c.accepted,
+          acceptanceUri: (c.acceptanceUri || undefined) as
+            AtUriString | undefined,
+          invitedAt: c.invitedAt,
+        })),
+      })
+    }
     return map
   }
 
