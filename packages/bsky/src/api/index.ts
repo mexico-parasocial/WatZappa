@@ -77,7 +77,9 @@ import registerPush from './app/bsky/notification/registerPush.js'
 import unregisterPush from './app/bsky/notification/unregisterPush.js'
 import updateSeen from './app/bsky/notification/updateSeen.js'
 import getAgeAssuranceState from './app/bsky/unspecced/getAgeAssuranceState.js'
+import getAtmosphereApps from './app/bsky/unspecced/getAtmosphereApps.js'
 import getAtmosphereExploreTab from './app/bsky/unspecced/getAtmosphereExploreTab.js'
+import getAtmosphereRecordView from './app/bsky/unspecced/getAtmosphereRecordView.js'
 import getAtmosphereTimeline from './app/bsky/unspecced/getAtmosphereTimeline.js'
 import getConfig from './app/bsky/unspecced/getConfig.js'
 import getOnboardingSuggestedStarterPacks from './app/bsky/unspecced/getOnboardingSuggestedStarterPacks.js'
@@ -154,6 +156,7 @@ import listParaParentCommunities from './com/para/community/listParentCommunitie
 import listParaCommunityPosts from './com/para/community/listPosts.js'
 import listParaCommunitySharedContent from './com/para/community/listSharedContent.js'
 import listParaVotes from './com/para/community/listVotes.js'
+import spaceSync from './com/para/community/space-sync.js'
 import getParaDiscourseSnapshot from './com/para/discourse/getSnapshot.js'
 import getParaDiscourseTopics from './com/para/discourse/getTopics.js'
 import getParaDiscourseTopology from './com/para/discourse/getTopology.js'
@@ -269,7 +272,9 @@ export default function (server: Server, ctx: AppContext) {
   putPreferencesV2(server, ctx)
   registerPush(server, ctx)
   unregisterPush(server, ctx)
+  getAtmosphereApps(server, ctx)
   getAtmosphereExploreTab(server, ctx)
+  getAtmosphereRecordView(server, ctx)
   getAtmosphereTimeline(server, ctx)
   getConfig(server, ctx)
   getPopularFeedGenerators(server, ctx)
@@ -302,6 +307,7 @@ export default function (server: Server, ctx: AppContext) {
   listParaCabildeoPositions(server, ctx)
   listParaDelegationCandidates(server, ctx)
   getParaCommunityAuthorization(server, ctx)
+  spaceSync(server, ctx)
   getParaCommunityBoard(server, ctx)
   getParaCommunityGovernance(server, ctx)
   getParaAuditTrail(server, ctx)

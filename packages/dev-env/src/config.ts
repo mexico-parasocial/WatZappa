@@ -61,6 +61,7 @@ export const buildDevEnvRuntimeConfig = (
       dbPostgresSchema,
       pds: {
         port: pdsPort,
+        spacesEnabled: envBool(env, 'PDS_SPACES_ENABLED', false),
         hostname,
         enableDidDocWithSession: envBool(
           env,

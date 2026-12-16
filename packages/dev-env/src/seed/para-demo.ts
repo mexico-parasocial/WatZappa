@@ -3216,6 +3216,7 @@ export default async (sc: SeedClient) => {
       appviewDid: sc.network.pds.ctx.cfg.bskyAppView?.did,
       password: 'hunter2',
       includeMemes: false,
+      includeAgora: true,
       sync: () => sc.network.processAll(),
     }),
   )

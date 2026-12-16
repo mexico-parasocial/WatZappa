@@ -2,7 +2,11 @@ import { Timestamp } from '@bufbuild/protobuf'
 import type { ServiceImpl } from '@connectrpc/connect'
 import { sql } from 'kysely'
 import * as ui8 from 'uint8arrays'
-import { assemblyQuorumTarget, keyBy } from '@atproto/common'
+import {
+  assemblyQuorumTarget,
+  keyBy,
+  policyTallyOutcome,
+} from '@atproto/common'
 import { l } from '@atproto/lex-schema'
 import { AtUri } from '@atproto/syntax'
 import { app, chat, com } from '../../../lexicons/index.js'
@@ -154,8 +158,10 @@ export default (db: Database): Partial<ServiceImpl<typeof Service>> => ({
     }))
     const signalAverage = voteCount > 0 ? signalSum / voteCount : 0
     const quorumTarget = getPolicyQuorumTarget(eligibleVoterCount)
-    const quorumMet = voteCount >= quorumTarget
-    const outcome = getPolicyOutcome({ quorumMet, signalAverage })
+    const outcome = policyTallyOutcome({ voteCount, signalSum, quorumTarget })
+    // Met once the ballots missing from the quorum could no longer change the
+    // reading, which a lopsided policy reaches before every ballot is in.
+    const quorumMet = outcome !== 'insufficient_quorum'
     // A policy never closes, so its result is a live reading that binds no
     // one (OD-10 §7.6). `official` came from the author's own post metadata
     // and no longer feeds the result; both fields stay one version, deprecated.
@@ -288,28 +294,6 @@ const compositeTime = (
 // resolvable board has no electorate to cap by and keeps the floor.
 const getPolicyQuorumTarget = (eligibleVoterCount: number) =>
   eligibleVoterCount > 0 ? assemblyQuorumTarget(eligibleVoterCount) : 10
-
-const getPolicyOutcome = ({
-  quorumMet,
-  signalAverage,
-}: {
-  quorumMet: boolean
-  signalAverage: number
-}) => {
-  if (!quorumMet) {
-    return 'insufficient_quorum'
-  }
-  if (signalAverage >= 2) {
-    return 'strong_passed'
-  }
-  if (signalAverage >= 1) {
-    return 'passed'
-  }
-  if (signalAverage <= -1) {
-    return 'failed'
-  }
-  return 'contested'
-}
 
 const getPolicyState = (outcome: string) => {
   switch (outcome) {

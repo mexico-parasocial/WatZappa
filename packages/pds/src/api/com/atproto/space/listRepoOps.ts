@@ -4,8 +4,9 @@ import { InvalidRequestError, type Server } from '@atproto/xrpc-server'
 import type { AppContext } from '../../../../context.js'
 import { com } from '../../../../lexicons/index.js'
 import { assertRepoAvailability } from '../sync/util.js'
+import { authorizationOrSpaceCredential } from './read-auth.js'
 import {
-  assertSpaceSelfRead,
+  assertSpaceRead,
   buildCommit,
   commitMacHeaders,
   getSpaceMacSecret,
@@ -13,17 +14,18 @@ import {
 
 export default function (server: Server, ctx: AppContext) {
   server.add(com.atproto.space.listRepoOps, {
-    auth: ctx.authVerifier.spaceAuthorization({
-      authorize: () => {
-        // Performed in the handler as it requires the `space` param
-      },
-    }),
+    auth: authorizationOrSpaceCredential(ctx),
     handler: async ({ params, auth, req, res }) => {
       const { space, repo, since, limit, excludeValues } = params
 
-      assertSpaceSelfRead(auth, space, repo)
-      const account = await assertRepoAvailability(ctx, repo, true)
+      assertSpaceRead(auth, space, repo)
+      const account = await assertRepoAvailability(
+        ctx,
+        repo,
+        auth.credentials.type === 'oauth',
+      )
       const secret = await getSpaceMacSecret(ctx, {
+        auth,
         req,
         res,
         repo: account.did,

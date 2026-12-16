@@ -41,6 +41,17 @@ export class ReplayManager {
     )
   }
 
+  /** Reserve a single-use Space delegation through its complete acceptance window. */
+  async uniqueSpaceDelegation(
+    issuer: string,
+    jti: string,
+    expiresAt: number,
+  ): Promise<boolean> {
+    const ttl = expiresAt * 1000 - Date.now()
+    if (ttl <= 0) return false
+    return this.replayStore.unique(`Space:delegation@${issuer}`, jti, ttl)
+  }
+
   async uniqueCodeChallenge(challenge: string): Promise<boolean> {
     return this.replayStore.unique(
       'CodeChallenge',

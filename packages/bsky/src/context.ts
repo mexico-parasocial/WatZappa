@@ -4,7 +4,7 @@ import type express from 'express'
 import type { Dispatcher } from 'undici'
 import type { Keypair } from '@atproto/crypto'
 import type { IdResolver } from '@atproto/identity'
-import type { Client } from '@atproto/lex-client'
+import { Client } from '@atproto/lex-client'
 import type { AuthVerifier } from './auth-verifier.js'
 import type { BsyncClient } from './bsync.js'
 import type { ParaCacheService } from './cache/para-cache.js'
@@ -137,6 +137,33 @@ export class AppContext {
 
   get blobDispatcher(): Dispatcher {
     return this.opts.blobDispatcher
+  }
+
+  // Share a decoded byte budget across all requests in one sync.
+  safeClient(service: string, maxBytes: number) {
+    return new Client({
+      service,
+      fetch: async (input, init) => {
+        const response = await this.federatedFetch(input, {
+          ...init,
+          redirect: 'error',
+        })
+        if (!response.body) return response
+        const limited = response.body.pipeThrough(
+          new TransformStream<Uint8Array, Uint8Array>({
+            transform(chunk, controller) {
+              maxBytes -= chunk.byteLength
+              if (maxBytes < 0) throw new Error('Response budget exceeded')
+              controller.enqueue(chunk)
+            },
+          }),
+        )
+        return new Response(limited, {
+          status: response.status,
+          headers: response.headers,
+        })
+      },
+    })
   }
 
   get federatedFetch(): typeof globalThis.fetch {

@@ -92,6 +92,7 @@
     "com.atproto.identity.updateHandle",
     "com.atproto.label.defs",
     "com.atproto.label.queryLabels",
+    "com.atproto.label.record",
     "com.atproto.label.subscribeLabels",
     "com.atproto.lexicon.resolveLexicon",
     "com.atproto.lexicon.schema",
@@ -664,6 +665,10 @@
       "uri": "file://../../lexicons/com/atproto/label/queryLabels.json",
       "cid": "bafyreiefwfo6dn5tsp5mstgvhcmdwweroa3bfhavr4ekbwm6rikcglsqve"
     },
+    "com.atproto.label.record": {
+      "uri": "file://../../lexicons/com/atproto/label/record.json",
+      "cid": "bafyreiekntlzu6pbxk72zsflqrnwu65cjxpwaddvunfcq2w5uhkqjazak4"
+    },
     "com.atproto.label.subscribeLabels": {
       "uri": "file://../../lexicons/com/atproto/label/subscribeLabels.json",
       "cid": "bafyreie6hmxroxlelbrzpji7sajpsq3adtbd4m6ipeieghavuyjlbrt5oa"
@@ -1118,7 +1123,7 @@
     },
     "com.para.civic.defs": {
       "uri": "file://../../lexicons/com/para/civic/defs.json",
-      "cid": "bafyreibipygigpx5tdmajzdjoml7bdpf4xlrp7chjcjywf63yqqge5fdeu"
+      "cid": "bafyreifocduhiayhm654ouk35nrt65lyh26rocm7u5y4oo2pxbc2zgqpny"
     },
     "com.para.civic.delegation": {
       "uri": "file://../../lexicons/com/para/civic/delegation.json",
@@ -1162,7 +1167,7 @@
     },
     "com.para.community.defs": {
       "uri": "file://../../lexicons/com/para/community/defs.json",
-      "cid": "bafyreignn3wgcb2ljeowegbugltzvfklung2vdpmsv5tftduhctyi2z3le"
+      "cid": "bafyreienfoxdyz4xgmgau3qxr5l4neksj5hjlnjhg3oq6ebtf4dgpbbs2a"
     },
     "com.para.community.delegation": {
       "uri": "file://../../lexicons/com/para/community/delegation.json",
@@ -1334,7 +1339,7 @@
     },
     "tools.ozone.inbox.defs": {
       "uri": "file://../../lexicons/tools/ozone/inbox/defs.json",
-      "cid": "bafyreieemeqpxmax3rlrtrw554gggpb5q2zkcshexbx2jdat2jxs4km2pq"
+      "cid": "bafyreichr4beggvc355lgnn6xxnl6xt47lsyjbz6eucrfzy7l6xi2u4t74"
     },
     "tools.ozone.moderation.cancelScheduledActions": {
       "uri": "file://../../lexicons/tools/ozone/moderation/cancelScheduledActions.json",
@@ -1346,7 +1351,7 @@
     },
     "tools.ozone.moderation.emitEvent": {
       "uri": "file://../../lexicons/tools/ozone/moderation/emitEvent.json",
-      "cid": "bafyreieuqjnjgg4guv5fs4tthydyodh4mn5othkdli3hjpv2ov3l3ygh6u"
+      "cid": "bafyreigzkg7r347zcdp6gxllruxvccs5l74glh23slb6sm55axmkemis5a"
     },
     "tools.ozone.moderation.getAccountTimeline": {
       "uri": "file://../../lexicons/tools/ozone/moderation/getAccountTimeline.json",

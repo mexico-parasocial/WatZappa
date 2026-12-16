@@ -1,0 +1,36 @@
+{
+  "lexicon": 1,
+  "id": "com.para.community.getSpaceSyncKey",
+  "defs": {
+    "main": {
+      "type": "query",
+      "description": "Get this AppView's P-256 credential key and notification service identifier for an active community member.",
+      "parameters": {
+        "type": "params",
+        "required": ["space"],
+        "properties": {
+          "space": {
+            "type": "string",
+            "format": "space-ref"
+          }
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": ["credentialKid", "service"],
+          "properties": {
+            "credentialKid": {
+              "type": "string",
+              "format": "did"
+            },
+            "service": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

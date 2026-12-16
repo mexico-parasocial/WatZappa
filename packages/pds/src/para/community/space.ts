@@ -3,7 +3,7 @@ import {
   type CommunityPatch,
   effectiveCommunityMember,
 } from '@atproto/common'
-import { type DidString, SpaceRef } from '@atproto/syntax'
+import { type DidString, SpaceRef, type SpaceRefString } from '@atproto/syntax'
 import type { ActorStoreTransactor } from '../../actor-store/actor-store-transactor.js'
 
 /** Space type of the member-only space every community account owns. */
@@ -12,7 +12,7 @@ export const COMMUNITY_SPACE_TYPE = 'com.para.space.community'
 export const COMMUNITY_SPACE_SKEY = 'members'
 
 /** The community's own space; the community DID is its authority (OD-9 §3.11). */
-export const communitySpaceUri = (community: DidString): string =>
+export const communitySpaceUri = (community: DidString): SpaceRefString =>
   new SpaceRef(community, COMMUNITY_SPACE_TYPE, COMMUNITY_SPACE_SKEY).toString()
 
 /**
@@ -31,7 +31,7 @@ export const communitySpaceUri = (community: DidString): string =>
  * between events must still ask {@link isCommunitySpaceMember}.
  */
 export async function projectCommunitySpace(
-  txn: ActorStoreTransactor,
+  txn: Pick<ActorStoreTransactor, 'space' | 'community'>,
   community: DidString,
   patch: CommunityPatch,
   at = Date.now(),
@@ -75,7 +75,7 @@ export async function isCommunitySpaceMember(
 }
 
 async function setMember(
-  txn: ActorStoreTransactor,
+  txn: Pick<ActorStoreTransactor, 'space' | 'community'>,
   space: string,
   did: string,
   member: CommunityMember,
@@ -85,5 +85,6 @@ async function setMember(
     await txn.space.putMember(space, did, { read: true, write: true })
   } else {
     await txn.space.removeMember(space, did)
+    await txn.space.revokeMemberSubscriptions(space, did)
   }
 }

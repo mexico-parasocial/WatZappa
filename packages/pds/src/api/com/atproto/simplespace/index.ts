@@ -7,9 +7,7 @@ import getSpace from './getSpace.js'
 import listMembers from './listMembers.js'
 import updateSpace from './updateSpace.js'
 
-// The simplespace host for spaces an account owns, with the owner as their only
-// member (see simplespace/manager.ts). putMember, removeMember and
-// checkUserAccess are not served yet. Only registered with PDS_SPACES_ENABLED.
+// Members can inspect the configuration. Roster management stays outside these routes.
 export default function (server: Server, ctx: AppContext) {
   const manager = new SimpleSpaceManager(ctx.actorStore)
   createSpace(server, ctx, manager)

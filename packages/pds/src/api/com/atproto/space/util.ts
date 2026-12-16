@@ -22,20 +22,13 @@ import {
   SpaceRef,
   type SpaceRefString,
 } from '@atproto/syntax'
-import { InvalidRequestError } from '@atproto/xrpc-server'
+import { AuthRequiredError, InvalidRequestError } from '@atproto/xrpc-server'
 import type { SpaceRepo } from '../../../../actor-store/db/index.js'
 import type { OAuthOutput } from '../../../../auth-output.js'
 import type { AppContext } from '../../../../context.js'
 import { InvalidRecordError } from '../../../../repo/index.js'
 import { appendVary } from '../../../../util/http.js'
-
-/*
- * atproto Spaces, ported from the reference PDS (see packages/space/SOURCE for
- * the commit): an account's own space repos, and a simplespace host for the
- * spaces it owns (../simplespace). No space credentials, no members besides the
- * owner, no write notifications yet. Every Spaces method without a handler here answers
- * 501 from pipethrough.ts, never proxied.
- */
+import type { SpaceReadAuth } from './read-auth.js'
 
 // Lexicons type a space as a `space-ref`, so schema validation rejects a
 // malformed one before any handler runs. Defensive for other callers.
@@ -47,22 +40,6 @@ export function toSpaceRef(spaceUri: SpaceRefString): SpaceRef {
       `Not a space uri: ${spaceUri}`,
       'InvalidSpaceUri',
       { cause },
-    )
-  }
-}
-
-/**
- * Writes are accepted only into a space the writer governs (its DID is the
- * space's authority). A write into another authority's space has to be
- * announced to that authority (`space.notifyWrite`), which this server does not
- * do yet; accepting it silently would leave the record outside the space as the
- * authority sees it.
- */
-export function assertOwnSpace(space: SpaceRefString, did: DidString): void {
-  if (toSpaceRef(space).spaceDid !== did) {
-    throw new InvalidRequestError(
-      'Only spaces this account governs are supported on this server yet',
-      'SpaceNotSupported',
     )
   }
 }
@@ -81,15 +58,24 @@ export function assertSpaceOwner(
   }
 }
 
-/**
- * An account reads only its own repo in a space. Reading another member's repo
- * takes a space credential, which this server does not accept yet.
- */
-export function assertSpaceSelfRead(
-  auth: OAuthOutput,
+export function assertSpaceRead(
+  auth: SpaceReadAuth,
   spaceUri: SpaceRefString,
   repo: string,
 ): void {
+  if (auth.credentials.type === 'space_credential') {
+    if (auth.credentials.audience !== repo)
+      throw new AuthRequiredError(
+        'Space audience does not match the request',
+        'BadSpaceAudience',
+      )
+    if (auth.credentials.space !== spaceUri)
+      throw new InvalidRequestError(
+        'Credential is not scoped to this space',
+        'InvalidCredential',
+      )
+    return
+  }
   if (auth.credentials.did !== repo) {
     // Deliberately the same error an absent repo gets: whether a given account
     // holds a repo in a space the caller cannot read is not the caller's business.
@@ -136,10 +122,11 @@ export function buildCommit(opts: {
   })
 }
 
-/** Owner OAuth reads can request a per-request MAC without publishing a signature. */
+/** Credential reads require a response MAC. OAuth self reads may request one. */
 export async function getSpaceMacSecret(
   ctx: AppContext,
   opts: {
+    auth: SpaceReadAuth
     req: IncomingMessage
     res: ServerResponse
     repo: DidString
@@ -149,7 +136,8 @@ export async function getSpaceMacSecret(
   const { req, res, repo, type } = opts
   appendVary(res, WANT_MAC_HEADER)
   const header = req.headers[WANT_MAC_HEADER]
-  if (header === undefined) return undefined
+  if (header === undefined && opts.auth.credentials.type === 'oauth')
+    return undefined
   res.appendHeader('Access-Control-Expose-Headers', MAC_HEADER)
   try {
     if (req.headersDistinct[WANT_MAC_HEADER]?.length !== 1) {

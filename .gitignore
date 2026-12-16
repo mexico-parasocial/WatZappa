@@ -72,3 +72,6 @@ deploy/matrix/seed/
 .messaging-dev-data/
 # Credentials for the seeded test accounts (scripts/seed-test-accounts.sh).
 test-accounts.json
+
+# Ansible secrets; vault.yml.example documents the keys.
+ansible/group_vars/all/vault.yml

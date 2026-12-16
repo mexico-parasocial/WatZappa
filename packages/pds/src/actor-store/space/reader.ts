@@ -271,6 +271,15 @@ export class SpaceReader {
     return builder.execute()
   }
 
+  async hasWriter(space: string, did: string): Promise<boolean> {
+    return !!(await this.db.db
+      .selectFrom('space_writer')
+      .select('did')
+      .where('space', '=', space)
+      .where('did', '=', did)
+      .executeTakeFirst())
+  }
+
   async listWriters(
     space: string,
     opts: {
@@ -290,6 +299,41 @@ export class SpaceReader {
       builder = builder.where('spaceRev', '>', opts.cursor)
     }
     return builder.execute()
+  }
+
+  async getWriteSubscriptions(
+    space: string,
+    expiresThrough: string,
+    cursor?: string,
+  ) {
+    let query = this.db.db
+      .selectFrom('space_credential_recipient')
+      .select(['serviceDid', 'registeredBy', 'expiresAt'])
+      .where('space', '=', space)
+      .where('expiresAt', '>', new Date().toISOString())
+      .where('expiresAt', '<=', expiresThrough)
+      .where('registeredBy', 'is not', null)
+      .orderBy('serviceDid')
+      .limit(50)
+    if (cursor) query = query.where('serviceDid', '>', cursor)
+    return query.execute()
+  }
+
+  async hasSubscription(
+    space: string,
+    service: string,
+    member: string,
+    expiresAt: string,
+  ) {
+    return !!(await this.db.db
+      .selectFrom('space_credential_recipient')
+      .select('serviceDid')
+      .where('space', '=', space)
+      .where('serviceDid', '=', service)
+      .where('registeredBy', '=', member)
+      .where('expiresAt', '=', expiresAt)
+      .where('expiresAt', '>', new Date().toISOString())
+      .executeTakeFirst())
   }
 
   async getCredentialRecipients(

@@ -1,6 +1,6 @@
 {
   "name": "@atproto/oauth-provider",
-  "version": "0.25.2",
+  "version": "0.25.5",
   "license": "MIT",
   "description": "Generic OAuth2 and OpenID Connect provider for Node.js. Currently only supports features needed for Atproto.",
   "keywords": [
@@ -83,7 +83,7 @@
     "@hapi/address": "^5.1.1",
     "@hapi/bourne": "^3.0.0",
     "@hapi/content": "^6.0.0",
-    "cookie": "^0.7.0",
+    "cookie": "^0.7.2",
     "disposable-email-domains-js": "^1.5.0",
     "forwarded": "^0.2.0",
     "http-errors": "^2.0.0",

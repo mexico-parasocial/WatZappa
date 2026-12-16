@@ -17,6 +17,12 @@ vault_s3_access_key: ""
 vault_s3_secret_key: ""
 
 # Alertmanager receivers (vars.yml: alertmanager_*). Leave unused ones empty.
+# Email: all five, e.g. Gmail is smtp.gmail.com:587 with an app password, and
+# the From address must be that same account.
+vault_alertmanager_email_to: ""
+vault_alertmanager_email_from: ""
+vault_alertmanager_smtp_smarthost: ""
+vault_alertmanager_smtp_username: ""
 vault_alertmanager_smtp_password: ""
 vault_alertmanager_telegram_bot_token: ""
 vault_alertmanager_slack_webhook_url: ""

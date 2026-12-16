@@ -143,7 +143,7 @@ maybeDescribe('conclusion (AppView)', () => {
     expect(await kindOf(activity)).toBe('activity')
   })
 
-  it('serves outcomes only for the current official pin after a finalized tally', async () => {
+  it('keeps outcomes across voting rounds of the current official pin', async () => {
     const now = new Date().toISOString()
     const poll = await write(alice, 'com.para.civic.cabildeo', {
       title: 'Park cleanup',
@@ -225,6 +225,26 @@ maybeDescribe('conclusion (AppView)', () => {
     const revised = await result(poll)
     expect(revised.conclusion?.uri).toBe(correction)
     expect(revised.earlier.map((item) => item.uri)).toEqual([original])
+
+    const nextPoll = await cabildeo('activity', 'voting')
+    await sc.agent.com.atproto.repo.putRecord(
+      {
+        repo: alice,
+        collection: 'com.para.community.wikiPage',
+        rkey: rkey(pinUri),
+        record: {
+          $type: 'com.para.community.wikiPage',
+          ...pin,
+          pollUri: nextPoll,
+          previousPollUris: [poll],
+          updatedAt: new Date().toISOString(),
+        },
+      },
+      { encoding: 'application/json', headers: sc.getHeaders(alice) },
+    )
+    await network.processAll()
+    expect(await result(poll)).toEqual(revised)
+    expect((await result(nextPoll)).conclusion).toBeUndefined()
 
     await sc.agent.com.atproto.repo.deleteRecord(
       {

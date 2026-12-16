@@ -3,21 +3,22 @@ import type { Server } from '@atproto/xrpc-server'
 import type { AppContext } from '../../../../context.js'
 import { com } from '../../../../lexicons/index.js'
 import { assertRepoAvailability } from '../sync/util.js'
-import { assertSpaceSelfRead } from './util.js'
+import { authorizationOrSpaceCredential } from './read-auth.js'
+import { assertSpaceRead } from './util.js'
 
 export default function (server: Server, ctx: AppContext) {
   server.add(com.atproto.space.listRecords, {
-    auth: ctx.authVerifier.spaceAuthorization({
-      authorize: () => {
-        // Performed in the handler as it requires the `space` param
-      },
-    }),
+    auth: authorizationOrSpaceCredential(ctx),
     handler: async ({ params, auth }) => {
       const { space, repo, collection, limit, cursor, reverse, excludeValues } =
         params
 
-      assertSpaceSelfRead(auth, space, repo)
-      const account = await assertRepoAvailability(ctx, repo, true)
+      assertSpaceRead(auth, space, repo)
+      const account = await assertRepoAvailability(
+        ctx,
+        repo,
+        auth.credentials.type === 'oauth',
+      )
 
       await ctx.actorStore.ensureLatestSchema(account.did)
       const records = await ctx.actorStore.read(account.did, (store) =>

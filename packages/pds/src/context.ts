@@ -63,6 +63,7 @@ import {
   type SpaceDeletionNotifications,
   createSpaceDeletionNotifications,
 } from './space-deletion-notifications.js'
+import { SpaceWriteNotifications } from './space-write-notifications.js'
 
 export type AppContextOptions = {
   actorStore: ActorStore
@@ -92,6 +93,7 @@ export type AppContextOptions = {
 }
 
 export class AppContext implements AsyncDisposable {
+  public readonly spaceWriteNotifications: SpaceWriteNotifications
   public readonly spaceDeletionNotifications: SpaceDeletionNotifications
   public actorStore: ActorStore
   public blobstore: BlobStoreCreator
@@ -143,6 +145,7 @@ export class AppContext implements AsyncDisposable {
     this.oauthProvider = opts.oauthProvider
     this.plcRotationKey = opts.plcRotationKey
     this.cfg = opts.cfg
+    this.spaceWriteNotifications = new SpaceWriteNotifications(this)
     this.spaceDeletionNotifications = createSpaceDeletionNotifications(this)
   }
 
@@ -286,7 +289,7 @@ export class AppContext implements AsyncDisposable {
       : undefined
     const entrywayClient = cfg.entryway
       ? new Client(
-          { service: cfg.entryway.url },
+          { service: cfg.entryway.apiUrl },
           {
             // Trust internal services to send us well-formed responses
             strictResponseProcessing: false,
@@ -298,7 +301,7 @@ export class AppContext implements AsyncDisposable {
       cfg.entryway && secrets.entrywayAdminToken
         ? new Client(
             {
-              service: cfg.entryway.url,
+              service: cfg.entryway.apiUrl,
               headers: {
                 authorization: basicAuthHeader(
                   'admin',
@@ -596,6 +599,16 @@ export class AppContext implements AsyncDisposable {
           entryway: cfg.entryway?.did,
           modService: cfg.modService?.did,
         },
+        entrywayServiceAuth: cfg.entryway
+          ? {
+              didKey: crypto.formatDidKey(
+                crypto.SECP256K1_JWT_ALG,
+                ui8.fromString(cfg.entryway.jwtPublicKeyHex, 'hex'),
+              ),
+              keyObject: createPublicKeyObject(cfg.entryway.jwtPublicKeyHex),
+              required: cfg.entryway.requireServiceAuth,
+            }
+          : undefined,
       },
     )
 
@@ -692,7 +705,10 @@ export class AppContext implements AsyncDisposable {
     // widely available.
     try {
       try {
-        await this.spaceDeletionNotifications.destroy()
+        await Promise.all([
+          this.spaceWriteNotifications.destroy(),
+          this.spaceDeletionNotifications.destroy(),
+        ])
       } finally {
         await this.backgroundQueue.destroy()
       }

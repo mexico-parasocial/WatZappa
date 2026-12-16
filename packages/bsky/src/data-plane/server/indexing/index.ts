@@ -9,7 +9,8 @@ import {
 } from '@atproto/common'
 import { type IdResolver, getPds } from '@atproto/identity'
 import { xrpc, xrpcSafe } from '@atproto/lex-client'
-import { type Cid, parseCid } from '@atproto/lex-data'
+import { type Cid, isLexMap, parseCid } from '@atproto/lex-data'
+import { lexStringify } from '@atproto/lex-json'
 import { l } from '@atproto/lex-schema'
 import {
   type VerifiedRepo,
@@ -110,6 +111,8 @@ export class IndexingService {
     paraCommunityEconomicActivity: ParaCommunityActivity.ActivityPluginType
     paraCommunityLedgerEntry: ParaCommunityActivity.LedgerEntryPluginType
     paraCommunityWikiPage: ParaCommunityActivity.WikiPagePluginType
+    paraCommunityActivityMeasurement: ParaCommunityActivity.MeasurementPluginType
+    paraCommunityActivityAcknowledgement: ParaCommunityActivity.AcknowledgementPluginType
     paraConclusion: ParaConclusion.ConclusionPluginType
     paraFollowThrough: ParaFollowThrough.FollowThroughPluginType
     paraFollowThroughUpdate: ParaFollowThrough.FollowThroughUpdatePluginType
@@ -202,6 +205,13 @@ export class IndexingService {
         this.db,
         this.background,
       ),
+      paraCommunityActivityMeasurement:
+        ParaCommunityActivity.makeMeasurementPlugin(this.db, this.background),
+      paraCommunityActivityAcknowledgement:
+        ParaCommunityActivity.makeAcknowledgementPlugin(
+          this.db,
+          this.background,
+        ),
       paraConclusion: ParaConclusion.makePlugin(this.db, this.background),
       paraFollowThrough: ParaFollowThrough.makeItemPlugin(
         this.db,
@@ -307,7 +317,24 @@ export class IndexingService {
     return this.db.transaction(async (txn) => {
       const indexingTx = this.transact(txn)
       const indexer = indexingTx.findIndexerForCollection(uri.collection)
-      if (!indexer) return
+      if (!indexer) {
+        if (!isLexMap(obj) || obj.$type !== uri.collection) {
+          throw new TypeError('Record type must match its collection')
+        }
+        // @NOTE Keep third-party records without applying collection-specific validation.
+        // External view builders validate them before interpreting their fields.
+        const record = {
+          cid: cid.toString(),
+          json: lexStringify(obj),
+          indexedAt: timestamp,
+        }
+        await txn.db
+          .insertInto('record')
+          .values({ uri: uri.toString(), did: uri.host, ...record })
+          .onConflict((oc) => oc.column('uri').doUpdateSet(record))
+          .execute()
+        return
+      }
       if (action === WriteOpAction.Create) {
         await indexer.insertRecord(uri, cid, obj, timestamp, opts)
       } else {
@@ -321,7 +348,13 @@ export class IndexingService {
     await this.db.transaction(async (txn) => {
       const indexingTx = this.transact(txn)
       const indexer = indexingTx.findIndexerForCollection(uri.collection)
-      if (!indexer) return
+      if (!indexer) {
+        await txn.db
+          .deleteFrom('record')
+          .where('uri', '=', uri.toString())
+          .execute()
+        return
+      }
       await indexer.deleteRecord(uri, cascading)
     })
   }

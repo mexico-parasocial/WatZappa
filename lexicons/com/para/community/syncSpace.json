@@ -1,0 +1,77 @@
+{
+  "lexicon": 1,
+  "id": "com.para.community.syncSpace",
+  "defs": {
+    "main": {
+      "type": "procedure",
+      "description": "Read a verified snapshot of a community members space using a short-lived space credential bound to the AppView. Replaces the previous snapshot, including deletions.",
+      "input": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": ["space", "credential"],
+          "properties": {
+            "space": {
+              "type": "string",
+              "format": "space-ref"
+            },
+            "credential": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "subscribe": {
+              "type": "boolean",
+              "description": "Register this AppView for write notifications."
+            }
+          }
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": ["space", "records"],
+          "properties": {
+            "space": {
+              "type": "string",
+              "format": "space-ref"
+            },
+            "records": {
+              "type": "array",
+              "maxLength": 1000,
+              "items": {
+                "type": "ref",
+                "ref": "#entry"
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": ["repo", "collection", "rkey", "cid", "value"],
+      "properties": {
+        "repo": {
+          "type": "string",
+          "format": "did"
+        },
+        "collection": {
+          "type": "string",
+          "format": "nsid"
+        },
+        "rkey": {
+          "type": "string",
+          "format": "record-key"
+        },
+        "cid": {
+          "type": "string",
+          "format": "cid"
+        },
+        "value": {
+          "type": "unknown"
+        }
+      }
+    }
+  }
+}

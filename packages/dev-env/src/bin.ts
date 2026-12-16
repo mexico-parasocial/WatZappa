@@ -111,6 +111,7 @@ const run = async () => {
       service: network.pds.url,
       appviewDid: network.bsky.serverDid,
       includeMemes: false,
+      includeAgora: true,
       ensureCommunities: true,
       sync: () => network.processAll(),
       ensureSession: async (handle: string) => {

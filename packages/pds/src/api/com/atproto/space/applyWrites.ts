@@ -12,7 +12,8 @@ import {
   prepareDelete,
   prepareUpdate,
 } from '../../../../repo/index.js'
-import { asRequestError, assertOwnSpace } from './util.js'
+import { asRequestError } from './util.js'
+import { assertSpaceWrite } from './write-access.js'
 
 // Matches com.atproto.repo.applyWrites.
 const MAX_WRITES = 200
@@ -68,7 +69,7 @@ export default function (server: Server, ctx: AppContext) {
       if (writes.length > MAX_WRITES) {
         throw new InvalidRequestError(`Too many writes. Max: ${MAX_WRITES}`)
       }
-      assertOwnSpace(space, did)
+      await assertSpaceWrite(ctx, space, did)
 
       // @NOTE preserves the order of input.writes, for the response below.
       const prepared: PreparedWrite[] = await asRequestError(() =>
@@ -111,10 +112,11 @@ export default function (server: Server, ctx: AppContext) {
       }
 
       await ctx.actorStore.ensureLatestSchema(did)
-      await ctx.actorStore.transact(did, (actorTxn) =>
+      const commit = await ctx.actorStore.transact(did, (actorTxn) =>
         actorTxn.space.applyWrites(space, prepared),
       )
 
+      await ctx.spaceWriteNotifications.notify(space, did, commit)
       return {
         encoding: 'application/json' as const,
         body: { results: prepared.map(writeToResult) },

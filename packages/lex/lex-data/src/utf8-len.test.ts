@@ -1,9 +1,8 @@
-// @ts-nocheck
 import { assert, describe, expect, it } from 'vitest'
 import { utf8LenCompute, utf8LenNode } from './utf8-len.js'
 
-describe.each([utf8LenNode, utf8LenCompute])('{name}', (utf8Len) => {
-  assert(utf8Len, 'utf8Len should be defined')
+describe.each([utf8LenNode, utf8LenCompute])('%o', (utf8Len) => {
+  assert(utf8Len, 'utf8Len implementation should not be null')
   it('computes utf8 string length', () => {
     expect(utf8Len('a')).toBe(1)
     expect(utf8Len('~')).toBe(1)

@@ -1,0 +1,118 @@
+[
+  {
+    "slug": "demo-agora-centro",
+    "name": "Centro Econocenter · Ágora demo",
+    "quadrant": "center",
+    "threads": [
+      {
+        "slug": "biblioteca-horario",
+        "title": "Biblioteca de barrio: ¿qué horario hace más falta?",
+        "body": "Tenemos personal para abrir cuatro horas más por semana durante un mes. ¿Conviene ampliar el horario entre semana o abrir el sábado? Cuéntanos a qué hora podrías venir y para qué usarías la biblioteca.",
+        "replies": [
+          "Entre semana llego a las siete. Dos tardes hasta las ocho me servirían para recoger libros con mis hijos.",
+          "Los sábados en la mañana ya funciona el mercado. Podríamos probar el mismo horario y contar cuántas visitas nuevas llegan.",
+          "Anotemos también cuántas personas usan el wifi y las mesas de estudio. El préstamo por sí solo no cuenta toda la historia."
+        ]
+      },
+      {
+        "slug": "cruces-escuela",
+        "title": "Cruces seguros frente a la escuela",
+        "body": "La comunidad puede acompañar un piloto de dos semanas. En la discusión aparecieron tres formas de empezar. Elige cuál deberíamos llevar a la reunión con la escuela.",
+        "replies": [
+          "La esquina del mercado es la más transitada. Empezaría por ahí y publicaría un conteo antes y después.",
+          "El recorrido con familias nos ayudaría a incluir el cruce que usa la gente que llega en silla de ruedas."
+        ],
+        "poll": {
+          "question": "¿Con qué acción arrancamos el piloto?",
+          "options": [
+            "Acompañar el cruce del mercado",
+            "Hacer un recorrido con las familias",
+            "Medir el tránsito antes de intervenir"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "slug": "demo-agora-nuevo-leon",
+    "name": "Nuevo León · Ágora demo",
+    "quadrant": "regional",
+    "region": "Nuevo León",
+    "threads": [
+      {
+        "slug": "sombra-paradas",
+        "title": "Mapa de sombra en las paradas",
+        "body": "Queremos identificar las paradas más calurosas del corredor. Comparte la parada que usas, la hora y si hay sombra o un lugar para sentarse. Con eso armaremos el primer recorrido.",
+        "replies": [
+          "En la parada de la clínica no hay sombra después de las tres. La espera suele ser de quince minutos.",
+          "Puedo cubrir el tramo de la estación y anotar qué paradas tienen banca y acceso sin escalones."
+        ]
+      },
+      {
+        "slug": "horario-brigada",
+        "title": "Horario de la próxima brigada de reparación",
+        "body": "El centro comunitario nos presta el patio para reparar bicis y ventiladores. Tenemos dos turnos disponibles y necesitamos elegir uno para reservarlo.",
+        "replies": [
+          "El turno de la mañana coincide con el tianguis. Podríamos compartir la mesa de herramientas.",
+          "Por la tarde puedo llevar dos kits y ayudar con reparaciones eléctricas."
+        ],
+        "poll": {
+          "question": "¿En qué turno hacemos la brigada?",
+          "options": ["Sábado de 9 a 12", "Sábado de 16 a 19"]
+        }
+      },
+      {
+        "slug": "inventario-accesibilidad",
+        "title": "Primer recorrido de accesibilidad",
+        "body": "El centro vecinal pidió un inventario de rampas y banquetas. Comparamos dos recorridos que caben en una mañana. La consulta ya cerró.",
+        "replies": [
+          "Por la clínica pasan muchas personas mayores. Ahí podemos documentar los desniveles entre rampas y calle.",
+          "El tramo del mercado tiene obstáculos móviles. Si lo incluimos, conviene hacer el recorrido mientras esté abierto."
+        ],
+        "poll": {
+          "question": "¿Qué tramo debería cubrir el primer recorrido?",
+          "options": ["Clínica a estación", "Mercado a centro vecinal"],
+          "closed": true,
+          "outcome": "La consulta cerró sin votos registrados. En la discusión se propuso documentar los desniveles cerca de la clínica y los obstáculos del mercado en horario de apertura. El equipo llevará ambos recorridos a la próxima reunión y publicará ahí el calendario."
+        }
+      },
+      {
+        "slug": "jardin-vecinal",
+        "title": "Riego del jardín vecinal durante el verano",
+        "body": "Cerró la consulta sobre dos horarios de riego. La coordinación revisará los comentarios antes de publicar el resumen y el calendario.",
+        "replies": [
+          "Puedo abrir el acceso temprano entre semana. Habría que confirmar quién tiene llave el domingo.",
+          "Si regamos al atardecer podemos sumar a quienes trabajan en la mañana."
+        ],
+        "poll": {
+          "question": "¿Qué horario ponemos a prueba durante dos semanas?",
+          "options": ["Antes de las ocho", "Después de las seis"],
+          "closed": true
+        }
+      }
+    ]
+  },
+  {
+    "slug": "morena",
+    "name": "Morena",
+    "quadrant": "national",
+    "threads": [
+      {
+        "slug": "demo-reunion-abierta",
+        "title": "Demo: primera reunión abierta",
+        "body": "En este ejercicio de organización, el grupo tiene una hora para escuchar propuestas de sus integrantes. ¿Cómo repartimos el tiempo entre preguntas, propuestas y acuerdos?",
+        "replies": [
+          "Reservaría veinte minutos para preguntas y anotaría las que queden pendientes.",
+          "Podemos recibir propuestas por escrito antes de la reunión y agrupar las que tratan del mismo tema."
+        ],
+        "poll": {
+          "question": "¿Qué formato probamos para la reunión abierta?",
+          "options": [
+            "Ronda breve y preguntas",
+            "Mesas pequeñas y puesta en común"
+          ]
+        }
+      }
+    ]
+  }
+]

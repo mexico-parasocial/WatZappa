@@ -10,6 +10,8 @@ import * as mig009 from './009-alpha-rollout.js'
 import * as mig010 from './010-auth-factor-type.js'
 import * as mig011 from './011-space-deleted-notifications.js'
 import * as mig012 from './012-kem-key-backfill.js'
+import * as mig013 from './013-space-credential.js'
+import * as mig014 from './014-space-write-retry.js'
 
 export default {
   '001': mig001,
@@ -24,4 +26,6 @@ export default {
   '010': mig010,
   '011': mig011,
   '012': mig012,
+  '013': mig013,
+  '014': mig014,
 }

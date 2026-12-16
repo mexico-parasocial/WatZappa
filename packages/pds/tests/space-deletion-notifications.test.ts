@@ -1,17 +1,21 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { Secp256k1Keypair } from '@atproto/crypto'
 import { XrpcResponseError } from '@atproto/lex'
 import type { SpaceRefString } from '@atproto/syntax'
+import { createServiceAuthHeaders, verifyJwt } from '@atproto/xrpc-server'
 import {
   type AccountDb,
   getDb,
   getMigrator,
 } from '../src/account-manager/db/index.js'
+import type { AppContext } from '../src/context.js'
 import { com } from '../src/lexicons/index.js'
 import {
   SpaceDeletionNotifications,
   type SpaceDeletionState,
+  createSpaceDeletionNotifications,
 } from '../src/space-deletion-notifications.js'
 
 const space: SpaceRefString =
@@ -52,6 +56,61 @@ describe('durable space deletion notifications', () => {
       { state: async () => state, deliver },
       () => now,
     )
+
+  it('resolves a bare DID and addresses the deletion JWT to that service', async () => {
+    const keypair = await Secp256k1Keypair.create()
+    const did = 'did:web:subscriber.example'
+    const url = 'https://subscriber.example'
+    const calls: {
+      endpoint: string
+      body: unknown
+      headers: Record<string, string>
+    }[] = []
+    const ctx = {
+      accountManager: { db, getAccount: async () => ({}) },
+      actorStore: {
+        ensureLatestSchema: async () => {},
+        read: async () => ({ deletedAt: 'deleted' }),
+      },
+      idResolver: {
+        did: {
+          resolve: async () => ({
+            id: did,
+            service: [
+              {
+                id: did + '#atproto_pds',
+                type: 'AtprotoPersonalDataServer',
+                serviceEndpoint: url,
+              },
+            ],
+          }),
+        },
+      },
+      serviceAuthHeaders: async (iss: string, aud: string, lxm: string) =>
+        createServiceAuthHeaders({ iss, aud, lxm, keypair }),
+      safeClient: (endpoint: string) => ({
+        xrpc: async (_: unknown, options: (typeof calls)[number]) => {
+          calls.push({ ...options, endpoint })
+        },
+      }),
+    } as unknown as AppContext
+    await using worker = createSpaceDeletionNotifications(ctx)
+    await worker.enqueue(space, [
+      { serviceDid: did, expiresAt: new Date(now + 60000).toISOString() },
+    ])
+    await worker.retryPending()
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatchObject({ endpoint: url, body: { space } })
+    await expect(
+      verifyJwt(
+        calls[0].headers.authorization.slice(7),
+        did,
+        com.atproto.space.notifySpaceDeleted.$lxm,
+        async () => keypair.did(),
+      ),
+    ).resolves.toMatchObject({ iss: 'did:web:authority.example' })
+    expect(await queued()).toEqual([])
+  })
 
   it('persists before delivery and retries a transient failure after restart', async () => {
     let attempts = 0
